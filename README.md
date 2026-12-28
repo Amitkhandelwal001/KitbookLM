@@ -1,197 +1,206 @@
 <div align="center">
 
-# 📚 KitbookLM
+# KitbookLM
 
-### AI-Powered Learning Operating System
+**Upload your study material. Get notes, flashcards and answers.**
 
-**Chat with AI · Upload Documents · Take Notes · Track Progress · Plan Your Study Schedule**
+[**Live site**](https://kitbooklm.onrender.com) · [Features](#features) · [Run it locally](#run-it-locally) · [Deploy](#deploy-to-render)
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://reactjs.org/)
-[![Node.js](https://img.shields.io/badge/Node.js-43853D?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
-[![OpenAI](https://img.shields.io/badge/OpenAI-412991?style=for-the-badge&logo=openai&logoColor=white)](https://openai.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![React 19](https://img.shields.io/badge/React_19-20232A?logo=react&logoColor=61DAFB)
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)
+![OpenAI](https://img.shields.io/badge/GPT--4o_mini-412991?logoColor=white)
+
+<img src="docs/images/home.webp" alt="KitbookLM home page with a sign up form next to the introduction" width="100%">
 
 </div>
 
----
+KitbookLM is a full-stack study app. It reads your PDFs and documents, writes structured notes and makes flashcards from them. The same account also has an AI chat, video highlights, search by meaning, a whiteboard and a study calendar. It works on phones, tablets and computers.
 
-## 🚀 What is KitbookLM?
+> The live site runs on a free server that sleeps when nobody uses it. The first visit after a break can take about a minute.
 
-KitbookLM is a full-stack AI-powered learning platform that brings together everything a student or self-learner needs — in one beautifully designed dark-mode interface.
+## Features
 
-Upload your study material, chat with an AI assistant, generate notes and flashcards, highlight key video moments, sketch ideas on a whiteboard, and track your study schedule — all in one place.
-
----
-
-## ✨ Features
-
-| Feature | Description |
+| | What you can do |
 |---|---|
-| 🤖 **AI Chatbot** | Chat with GPT-4o mini. Conversations are saved and restored across sessions |
-| 📄 **Document Uploads** | Upload PDFs, DOCX, TXT, and images. View or delete anytime |
-| 📝 **Study Notes** | AI-generated summaries and flashcards from your uploaded documents |
-| 🎬 **Video Highlights** | Extract and save key moments from educational videos |
-| 🗺️ **Explore** | Discover curated learning resources |
-| ✏️ **Whiteboard** | Free-form canvas for sketching diagrams and ideas, built on Excalidraw |
-| 📅 **Activity Calendar** | Track your study sessions by date with color-coded events |
-| 🔐 **Auth System** | Google or email/password signup and login with Better Auth and bcrypt password hashing |
+| **Uploads** | Keep PDF, DOCX, TXT, Markdown, CSV and image files in one library. If a file has no readable text, the app says so straight away. |
+| **Study notes** | Pick the sections you want, such as a summary, key points, examples, interview questions or a cheat sheet, and get them written from your own file. |
+| **Flashcards** | Get 10 question and answer cards from a document and flip through them. |
+| **AI chat** | Ask anything. Conversations are saved, and answers come with formatted lists and code. |
+| **Video highlights** | Paste a YouTube link and get 5 to 10 key moments with timestamps you can jump to. |
+| **Explore** | Search all your documents by meaning, or see them on an interactive graph. |
+| **Whiteboard** | Draw shapes, arrows and text, add pictures, save boards and export them as PNG or SVG. |
+| **Calendar** | Plan your study month with colour-coded activities. |
+| **Accounts** | Sign up with Google or with an email and password. |
 
----
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/dashboard.webp" alt="Dashboard with all the tools"><br><sub>Dashboard</sub></td>
+    <td width="50%"><img src="frontend/src/assets/landing/notes.webp" alt="Study notes with a summary, key points and a table"><br><sub>Notes written from a PDF</sub></td>
+  </tr>
+  <tr>
+    <td><img src="frontend/src/assets/landing/chat.webp" alt="AI chat with saved conversations"><br><sub>AI chat</sub></td>
+    <td><img src="frontend/src/assets/landing/whiteboard.webp" alt="Whiteboard with a hand-drawn diagram"><br><sub>Whiteboard</sub></td>
+  </tr>
+</table>
 
-## 🛠️ Tech Stack
+### Limits for each account
 
-### Frontend
-- **React 18** + **TypeScript** — component-based UI
-- **Vite** — lightning-fast dev server
-- **TanStack Query** — server state & caching
-- **React Router v6** — client-side routing
-- **Lucide React** — icon system
-- **Vanilla CSS** — custom dark-mode design system
+| | |
+|---|---|
+| AI chat | 50 messages a day |
+| Video highlights | 10 videos a day |
+| Notes and flashcards | No daily limit |
+| Files | Up to 10 MB each, 100 MB in total |
 
-### Backend
-- **Node.js** + **Express** — REST API server
-- **TypeScript** + **tsx** — type-safe development
-- **Prisma ORM** — type-safe database access
-- **PostgreSQL (Neon)** — cloud-hosted relational database
-- **Qdrant** — vector database for AI document search
-- **Helmet + CORS** — security middleware
+Daily limits start again at midnight, India time. Change them in [`aiLimits.ts`](backend/src/constants/aiLimits.ts).
 
-### AI & Cloud Services
-- **OpenAI GPT-4o mini** — chat, summarization, flashcard generation
-- **ElevenLabs** — text-to-speech for podcast generation
-- **Cloudinary** — cloud file storage for uploaded documents
-- **Google Gemini** — text embedding for semantic search
+## How it works
 
----
-
-## 📂 Project Structure
-
-```
-kitbooklm/
-├── backend/
-│   ├── prisma/
-│   │   └── schema.prisma          # Database models
-│   └── src/
-│       ├── controllers/           # Route handlers
-│       ├── services/              # Business logic
-│       ├── routes/                # Express routers
-│       ├── middleware/            # Auth, error handling
-│       ├── repositories/          # Database queries
-│       └── utils/                 # Prisma client, helpers
-│
-└── frontend/
-    └── src/
-        ├── features/
-        │   ├── chatbot/           # AI chat with history
-        │   ├── uploads/           # File upload & management
-        │   ├── study/             # Notes & flashcards
-        │   ├── calendar/          # Activity tracker
-        │   ├── video/             # Video highlights
-        │   ├── whiteboard/        # Drawing canvas
-        │   ├── explore/           # Resource discovery
-        │   └── auth/              # Login & signup
-        ├── layouts/               # Dashboard shell
-        ├── lib/                   # API and auth clients
-        └── routes/                # Protected/public guards
+```mermaid
+flowchart LR
+    U[Upload] --> T[Read the text]
+    U --> C[(Cloudinary<br>original file)]
+    T --> P[Split into passages]
+    P --> E[Embeddings<br>text-embedding-3-small]
+    E --> Q[(Qdrant<br>vectors)]
+    Q --> S[Search by meaning]
+    Q --> G[GPT-4o mini]
+    G --> N[Notes and flashcards]
+    N --> D[(PostgreSQL)]
 ```
 
----
+1. The backend takes the text out of an uploaded file and splits it into overlapping passages of about 1,000 characters.
+2. Each passage becomes a vector and is stored in Qdrant, so a search matches meaning and not only words.
+3. When you ask for notes, GPT-4o mini writes them from the passages of the file you picked.
 
-## ⚡ Getting Started
+On the live site, one Node.js server handles the API and serves the built frontend, so the whole app is on a single URL.
 
-### Prerequisites
-- Node.js 20.19+ or 22.12+
-- PostgreSQL database (or [Neon](https://neon.tech) free tier)
-- OpenAI API key
+## Tech stack
 
-### 1. Clone the repo
+| Part | Built with |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, TanStack Query, React Router 7, GSAP, Excalidraw |
+| Backend | Node.js, Express 5, TypeScript, Prisma, Better Auth, Zod |
+| Data | PostgreSQL (Neon), Qdrant, Cloudinary |
+| AI | OpenAI GPT-4o mini and text-embedding-3-small |
+| Hosting | Render |
+
+## Run it locally
+
+You need Node.js 20.19+ or 22.12+, and accounts at [Neon](https://neon.tech) (or any PostgreSQL database), [Qdrant Cloud](https://cloud.qdrant.io), [Cloudinary](https://cloudinary.com) and [OpenAI](https://platform.openai.com). All of them except OpenAI have a free plan.
+
+**1. Get the code**
+
 ```bash
 git clone https://github.com/Amitkhandelwal001/KitbookLM.git
 cd KitbookLM
 ```
 
-### 2. Set up the Backend
+**2. Create `backend/.env`**
+
+```env
+PORT=5001
+DATABASE_URL="postgresql://..."
+BETTER_AUTH_SECRET="..."
+OPENAI_API_KEY="..."
+QDRANT_URL="https://..."
+QDRANT_API_KEY="..."
+CLOUDINARY_CLOUD_NAME="..."
+CLOUDINARY_API_KEY="..."
+CLOUDINARY_API_SECRET="..."
+
+# Optional, for "Continue with Google"
+GOOGLE_CLIENT_ID="..."
+GOOGLE_CLIENT_SECRET="..."
+```
+
+Keep `PORT=5001`, because the frontend expects the backend there. Make a value for `BETTER_AUTH_SECRET` with `openssl rand -base64 32`.
+
+**3. Start the backend**
+
 ```bash
 cd backend
 npm install
-```
-
-Create a `.env` file in `backend/`:
-```env
-DATABASE_URL="your_postgres_connection_string"
-BETTER_AUTH_SECRET="your_strong_random_secret" # openssl rand -base64 32
-GOOGLE_CLIENT_ID="your_google_client_id" # optional, for "Continue with Google"
-GOOGLE_CLIENT_SECRET="your_google_client_secret"
-OPENAI_API_KEY="your_openai_key"
-CLOUDINARY_CLOUD_NAME="your_cloudinary_name"
-CLOUDINARY_API_KEY="your_cloudinary_api_key"
-CLOUDINARY_API_SECRET="your_cloudinary_api_secret"
-QDRANT_URL="your_qdrant_url"
-QDRANT_API_KEY="your_qdrant_api_key"
-ELEVENLABS_API_KEY="your_elevenlabs_key"
-GEMINI_API_KEY="your_gemini_key"
-PORT=5001
-```
-
-Run database migrations:
-```bash
-npx prisma generate
-npx prisma db push
-```
-
-Start the backend:
-```bash
+npx prisma db push   # creates the database tables
 npm run dev
 ```
 
-### 3. Set up the Frontend
+**4. Start the frontend** in a second terminal
+
 ```bash
-cd ../frontend
+cd frontend
 npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173)
+Open [http://localhost:5173](http://localhost:5173).
 
-### 4. Go live on Render
-[`render.yaml`](render.yaml) runs the whole app as one service: the backend serves the built frontend, so there is a single URL.
+### Google login
 
-1. Push the repo to GitHub.
-2. On [Render](https://render.com), choose **New > Blueprint** and pick the repo.
-3. Fill in the values it asks for (the same ones as in `backend/.env`).
+Create a **Web application** client in [Google Auth Platform](https://console.developers.google.com/auth/clients), put its ID and secret in `backend/.env`, and add these redirect URIs:
 
-For Google login, add `https://<your-app>.onrender.com/api/auth/callback/google` to the redirect URIs of your [Google OAuth client](https://console.developers.google.com/auth/clients). For local use the redirect URI is `http://localhost:5001/api/auth/callback/google`.
+```
+http://localhost:5001/api/auth/callback/google
+https://<your-app>.onrender.com/api/auth/callback/google
+```
 
-With your own domain, also set `BETTER_AUTH_URL` to it, for example `https://app.example.com`.
+Without these keys everything else still works, and people sign up with an email and password.
 
-To try the live build on your computer:
+## Deploy to Render
+
+[`render.yaml`](render.yaml) holds the whole setup.
+
+1. Push the code to GitHub.
+2. On [Render](https://render.com), choose **New > Blueprint** and pick the repository.
+3. Fill in the values it asks for, the same ones as in `backend/.env` but **without the quotes**. Render creates `BETTER_AUTH_SECRET` for you.
+4. Add your live address to the redirect URIs of the Google client, as shown above.
+
+After that, every push to `main` goes live by itself. If you use your own domain, also set `BETTER_AUTH_URL` to it, for example `https://app.example.com`.
+
+To try the live build on your computer first:
+
 ```bash
 npm --prefix frontend run build && npm --prefix backend run build
-cd backend && NODE_ENV=production node dist/server.js
+cd backend && NODE_ENV=production npm start
 ```
 
----
+Then open [http://localhost:5001](http://localhost:5001).
 
-## 🗄️ Database Models
+## Project structure
 
 ```
-User → Documents → (Podcasts, Notes, Flashcards)
-User → Chats → Messages
-User → CalendarEvents
-User → Whiteboards
+KitbookLM/
+├── backend/
+│   ├── prisma/schema.prisma    Database tables
+│   └── src/
+│       ├── config/             Login, Cloudinary and Qdrant setup
+│       ├── constants/          Daily limits and upload rules
+│       ├── routes/             API addresses
+│       ├── middleware/         Login check, daily limits, uploads, errors
+│       ├── controllers/        Handle each request
+│       └── services/           Notes, videos, search and file reading
+├── frontend/
+│   └── src/
+│       ├── features/           One folder per page: chatbot, study, uploads and so on
+│       ├── components/         Shared parts of the interface
+│       ├── layouts/            Sidebar, header and page animations
+│       └── lib/                API and login clients
+├── docs/images/                Screenshots for this file
+└── render.yaml                 Hosting setup
 ```
 
----
+## Security
 
-## 🔒 Security
+- Passwords are hashed with bcrypt, and sessions live in HttpOnly cookies.
+- Login is limited to 3 tries every 10 seconds for each visitor.
+- A Google login is never joined to an existing password account until the password has been entered once.
+- The server checks the type and size of every upload, and files open through links that expire after five minutes.
+- Every document, note, chat and board can only be opened by the account that owns it.
 
-- Passwords hashed with **bcrypt** (10 salt rounds)
-- Routes protected with **Better Auth** sessions in an HttpOnly cookie
-- Input validated with **Zod** schemas
-- Security headers via **Helmet.js**
-- Files sanitized and size-limited on upload
-- AI usage limited per user per day: 50 chat messages and 10 video highlights (change in `backend/src/constants/aiLimits.ts`)
+## Good to know
 
----
-
+- Scanned or handwritten pages can be stored and viewed, but notes and search need a file with real text in it.
+- Video highlights only work for YouTube videos that have captions.
+- Notes and answers are written by an AI. Check important facts against the original.

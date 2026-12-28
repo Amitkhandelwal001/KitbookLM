@@ -30,6 +30,9 @@ export const auth = betterAuth({
       storageUsed: { type: 'number', required: false, defaultValue: 0, input: false },
     },
   },
+  // Keep a signed copy of the session in a cookie so most requests skip the database.
+  // Trade-off: a session revoked elsewhere can stay valid for up to 5 minutes.
+  session: { cookieCache: { enabled: true, maxAge: 5 * 60 } },
   // On by default only when NODE_ENV=production; sign-in is limited to 3 tries per 10 seconds per IP
   rateLimit: { enabled: true },
   advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },

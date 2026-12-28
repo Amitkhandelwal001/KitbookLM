@@ -1,11 +1,12 @@
-import { useState, useRef, useEffect } from 'react';
+import { memo, useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { authClient } from '@/lib/auth-client';
 import {
   Send, Bot, User, Sparkles, RotateCcw, Copy, Check,
-  Plus, Trash2, MessageSquare, ChevronLeft, Loader2, Menu, X
+  Plus, Trash2, MessageSquare, ChevronLeft, Menu
 } from 'lucide-react';
 import { api } from '@/lib/api';
+import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 
 const API_URL = 'http://localhost:5001/api/chatbot';
 
@@ -21,7 +22,6 @@ interface ChatSession {
   id: string;
   title: string;
   updatedAt: string;
-  messages: { content: string; role: string }[];
 }
 
 // ─── Inline Markdown Renderer ───────────────────────────────────────────────
@@ -48,8 +48,8 @@ const renderMarkdown = (text: string) => {
       i++;
       while (i < lines.length && !lines[i].startsWith('```')) { code.push(lines[i]); i++; }
       result.push(
-        <pre key={i} className="bg-zinc-950 border border-white/10 rounded-xl p-4 my-2 overflow-x-auto text-sm font-mono text-emerald-300 relative">
-          {lang && <span className="absolute top-2 right-3 text-xs text-zinc-500">{lang}</span>}
+        <pre key={i} className="bg-zinc-950 border border-white/10 rounded-xl p-4 my-2 overflow-x-auto text-sm font-mono text-emerald-300">
+          {lang && <span className="block mb-2 text-xs text-zinc-500">{lang}</span>}
           <code>{code.join('\n')}</code>
         </pre>
       );
@@ -60,7 +60,7 @@ const renderMarkdown = (text: string) => {
     } else if (line.startsWith('# ')) {
       result.push(<h1 key={i} className="text-xl font-bold text-white mt-3 mb-2">{line.slice(2)}</h1>);
     } else if (line.startsWith('- ') || line.startsWith('* ')) {
-      result.push(<div key={i} className="flex gap-2 my-0.5"><span className="text-indigo-400 mt-1.5 text-xs">•</span><span className="text-zinc-200 text-sm leading-relaxed">{inlineFormat(line.slice(2))}</span></div>);
+      result.push(<div key={i} className="flex gap-2 my-0.5"><span className="text-indigo-400 text-sm leading-relaxed">•</span><span className="text-zinc-200 text-sm leading-relaxed">{inlineFormat(line.slice(2))}</span></div>);
     } else if (/^\d+\. /.test(line)) {
       const num = line.match(/^(\d+)\. /)?.[1];
       result.push(<div key={i} className="flex gap-2 my-0.5"><span className="text-indigo-400 text-sm font-mono min-w-[18px]">{num}.</span><span className="text-zinc-200 text-sm leading-relaxed">{inlineFormat(line.replace(/^\d+\. /, ''))}</span></div>);
@@ -73,6 +73,11 @@ const renderMarkdown = (text: string) => {
   }
   return result;
 };
+
+// Memoized so typing in the input doesn't re-render every message
+const Markdown = memo(({ text }: { text: string }) => (
+  <div className="space-y-0.5">{renderMarkdown(text)}</div>
+));
 
 // ─── Suggestion Prompts ───────────────────────────────────────────────────────
 const SUGGESTIONS = [
@@ -95,6 +100,9 @@ const timeAgo = (date: string) => {
   return new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 };
 
+// Below this width the conversation list opens on top of the chat instead of beside it (matches Tailwind's lg)
+const isSmallScreen = () => window.innerWidth < 1024;
+
 // ─── Main Component ────────────────────────────────────────────────────────────
 export const ChatbotPage = () => {
   const { data: session } = authClient.useSession();
@@ -106,7 +114,8 @@ export const ChatbotPage = () => {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => !isSmallScreen());
+  const [chatToDelete, setChatToDelete] = useState<ChatSession | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -131,7 +140,7 @@ export const ChatbotPage = () => {
     } catch {
       setMessages([]);
     }
-    if (window.innerWidth < 768) setSidebarOpen(false);
+    if (isSmallScreen()) setSidebarOpen(false);
   };
 
   const deleteChatMutation = useMutation({
@@ -145,6 +154,7 @@ export const ChatbotPage = () => {
         setMessages([]);
       }
     },
+    onSettled: () => setChatToDelete(null),
   });
 
   const startNewChat = () => {
@@ -152,11 +162,11 @@ export const ChatbotPage = () => {
     setMessages([]);
     setInput('');
     inputRef.current?.focus();
-    if (window.innerWidth < 768) setSidebarOpen(false);
+    if (isSmallScreen()) setSidebarOpen(false);
   };
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messages.length > 0) bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
 
   const sendMessage = async (text: string) => {
@@ -172,6 +182,7 @@ export const ChatbotPage = () => {
     };
     setMessages((prev) => [...prev, tempUserMsg]);
     setInput('');
+    if (inputRef.current) inputRef.current.style.height = 'auto'; // shrink back after a multi-line message
     setIsLoading(true);
 
     try {
@@ -215,11 +226,26 @@ export const ChatbotPage = () => {
   };
 
   return (
-    <div className="flex h-[calc(100vh-80px)] -m-6 md:-m-8 overflow-hidden">
+    <div className="relative flex h-full overflow-hidden">
+      {chatToDelete && (
+        <ConfirmDeleteDialog
+          title="Delete Conversation?"
+          onConfirm={() => deleteChatMutation.mutate(chatToDelete.id)}
+          onCancel={() => setChatToDelete(null)}
+          isDeleting={deleteChatMutation.isPending}
+        >
+          "<span className="text-zinc-200">{chatToDelete.title}</span>" and all its messages will be permanently deleted.
+        </ConfirmDeleteDialog>
+      )}
+
+      {/* Tap outside the conversation list to close it on small screens */}
+      {sidebarOpen && (
+        <div className="absolute inset-0 z-20 bg-black/60 lg:hidden" onClick={() => setSidebarOpen(false)} />
+      )}
 
       {/* ── Sidebar ────────────────────────────────────────────────── */}
-      <div className={`${sidebarOpen ? 'w-72' : 'w-0'} flex-shrink-0 transition-all duration-300 overflow-hidden bg-zinc-950/60 border-r border-white/5 flex flex-col`}>
-        <div className="p-4 flex items-center justify-between border-b border-white/5">
+      <div className={`${sidebarOpen ? 'w-72' : 'w-0 invisible'} absolute inset-y-0 left-0 z-30 bg-zinc-950 lg:static lg:z-auto lg:bg-zinc-950/60 flex-shrink-0 transition-all duration-300 overflow-hidden border-r border-white/5 flex flex-col`}>
+        <div className="w-72 h-[61px] flex-shrink-0 px-4 flex items-center justify-between border-b border-white/5">
           <span className="text-sm font-semibold text-zinc-300">Conversations</span>
           <button
             onClick={startNewChat}
@@ -230,7 +256,7 @@ export const ChatbotPage = () => {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto py-2 px-2 space-y-1">
+        <div className="w-72 flex-1 overflow-y-auto py-2 px-2 space-y-1">
           {chatsLoading ? (
             <div className="space-y-2 p-2">
               {[1, 2, 3].map((i) => (
@@ -260,14 +286,11 @@ export const ChatbotPage = () => {
                   <p className="text-xs text-zinc-600 mt-0.5">{timeAgo(chat.updatedAt)}</p>
                 </div>
                 <button
-                  onClick={(e) => { e.stopPropagation(); deleteChatMutation.mutate(chat.id); }}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity text-zinc-600 hover:text-red-400 flex-shrink-0 p-0.5"
+                  onClick={(e) => { e.stopPropagation(); setChatToDelete(chat); }}
+                  aria-label={`Delete ${chat.title}`}
+                  className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity text-zinc-600 hover:text-red-400 flex-shrink-0 p-2.5 -my-1.5 -mr-2 lg:p-1 lg:m-0"
                 >
-                  {deleteChatMutation.isPending ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Trash2 className="w-3.5 h-3.5" />
-                  )}
+                  <Trash2 className="w-3.5 h-3.5" />
                 </button>
               </div>
             ))
@@ -279,27 +302,28 @@ export const ChatbotPage = () => {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
 
         {/* Header */}
-        <div className="flex items-center gap-3 px-4 py-3 border-b border-white/5 bg-zinc-950/30 flex-shrink-0">
+        <div className="h-[61px] flex items-center gap-2 sm:gap-3 px-3 sm:px-4 border-b border-white/5 bg-zinc-950/30 flex-shrink-0">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-1.5 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
+            aria-label={sidebarOpen ? 'Hide conversations' : 'Show conversations'}
+            className="p-3 -ml-1 lg:p-1.5 lg:ml-0 rounded-lg hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors"
           >
             {sidebarOpen ? <ChevronLeft className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <div className="w-8 h-8 flex-shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
             <Bot className="w-4 h-4 text-white" />
           </div>
           <div className="flex-1 min-w-0">
             <h1 className="text-sm font-semibold text-white">KitbookLM AI</h1>
-            <p className="text-xs text-zinc-500 flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
+            <p className="text-xs text-zinc-500 truncate">
+              <span className="w-1.5 h-1.5 mr-1.5 rounded-full bg-emerald-400 inline-block align-middle" />
               GPT-4o mini · {activeChatId ? 'Conversation saved' : 'New conversation'}
             </p>
           </div>
           {messages.length > 0 && (
             <button
               onClick={startNewChat}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+              className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2.5 lg:py-1.5 rounded-xl text-xs text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               New
@@ -308,9 +332,9 @@ export const ChatbotPage = () => {
         </div>
 
         {/* Messages */}
-        <div className="flex-1 overflow-y-auto px-4 md:px-8 py-6 space-y-6">
+        <div className="flex-1 overflow-y-auto px-3 sm:px-4 md:px-8 py-6 space-y-8">
           {messages.length === 0 ? (
-            <div className="flex flex-col items-center justify-center h-full text-center gap-8 py-10">
+            <div className="flex flex-col items-center justify-center min-h-full text-center gap-6 md:gap-8">
               <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-purple-600/20 border border-indigo-500/20 flex items-center justify-center">
                 <Sparkles className="w-7 h-7 text-indigo-400" />
               </div>
@@ -333,7 +357,7 @@ export const ChatbotPage = () => {
             </div>
           ) : (
             messages.map((msg) => (
-              <div key={msg.id} className={`flex gap-3 ${msg.role === 'USER' ? 'flex-row-reverse' : 'flex-row'}`}>
+              <div key={msg.id} className={`flex gap-2 sm:gap-3 max-w-4xl mx-auto ${msg.role === 'USER' ? 'flex-row-reverse' : 'flex-row'}`}>
                 <div className={`w-8 h-8 rounded-xl flex-shrink-0 flex items-center justify-center text-sm font-semibold
                   ${msg.role === 'USER'
                     ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/20'
@@ -342,22 +366,22 @@ export const ChatbotPage = () => {
                   {msg.role === 'USER' ? (user?.name?.charAt(0).toUpperCase() || <User className="w-4 h-4" />) : <Bot className="w-4 h-4" />}
                 </div>
 
-                <div className={`group relative max-w-[80%] flex flex-col ${msg.role === 'USER' ? 'items-end' : 'items-start'}`}>
-                  <div className={`rounded-2xl px-4 py-3
+                <div className={`group relative min-w-0 max-w-[85%] md:max-w-[80%] flex flex-col ${msg.role === 'USER' ? 'items-end' : 'items-start'}`}>
+                  <div className={`max-w-full rounded-2xl px-4 py-3
                     ${msg.role === 'USER'
                       ? 'bg-indigo-500/15 border border-indigo-500/20 rounded-tr-sm'
                       : 'bg-zinc-900/60 border border-white/5 rounded-tl-sm'
                     }`}>
                     {msg.role === 'USER'
-                      ? <p className="text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap">{msg.content}</p>
-                      : <div className="space-y-0.5">{renderMarkdown(msg.content)}</div>
+                      ? <p className="text-sm text-zinc-200 leading-relaxed whitespace-pre-wrap break-words">{msg.content}</p>
+                      : <Markdown text={msg.content} />
                     }
                   </div>
 
                   {msg.role === 'AI' && (
                     <button
                       onClick={() => copyMessage(msg.id, msg.content)}
-                      className="absolute -bottom-6 left-0 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-300"
+                      className="absolute top-full left-0 py-2 pr-3 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-300"
                     >
                       {copiedId === msg.id ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
                       {copiedId === msg.id ? 'Copied!' : 'Copy'}
@@ -369,7 +393,7 @@ export const ChatbotPage = () => {
           )}
 
           {isLoading && (
-            <div className="flex gap-3">
+            <div className="flex gap-2 sm:gap-3 max-w-4xl mx-auto">
               <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
                 <Bot className="w-4 h-4 text-white" />
               </div>
@@ -386,8 +410,8 @@ export const ChatbotPage = () => {
         </div>
 
         {/* Input */}
-        <div className="px-4 md:px-8 pb-4 pt-3 border-t border-white/5 flex-shrink-0">
-          <div className="relative flex items-end gap-3 bg-zinc-900/60 border border-white/10 rounded-2xl px-4 py-3 focus-within:border-indigo-500/40 focus-within:bg-zinc-900/80 transition-all max-w-4xl mx-auto">
+        <div className="px-3 sm:px-4 md:px-8 pb-3 md:pb-4 pt-3 border-t border-white/5 flex-shrink-0">
+          <div className="relative flex items-end gap-3 bg-zinc-900/60 border border-white/10 rounded-2xl pl-4 pr-2.5 py-2.5 focus-within:border-indigo-500/40 focus-within:bg-zinc-900/80 transition-all max-w-4xl mx-auto">
             <textarea
               ref={inputRef}
               value={input}
@@ -395,7 +419,7 @@ export const ChatbotPage = () => {
               onKeyDown={handleKeyDown}
               placeholder="Message KitbookLM AI..."
               rows={1}
-              className="flex-1 bg-transparent text-white text-sm placeholder-zinc-500 resize-none focus:outline-none max-h-40 leading-relaxed"
+              className="flex-1 min-w-0 py-2 lg:py-1 bg-transparent text-white text-base md:text-sm placeholder-zinc-500 resize-none focus:outline-none max-h-40 leading-relaxed"
               onInput={(e) => {
                 const t = e.target as HTMLTextAreaElement;
                 t.style.height = 'auto';
@@ -405,12 +429,13 @@ export const ChatbotPage = () => {
             <button
               onClick={() => sendMessage(input)}
               disabled={!input.trim() || isLoading}
-              className="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-500 hover:bg-indigo-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-all hover:shadow-lg hover:shadow-indigo-500/20 active:scale-95"
+              aria-label="Send message"
+              className="flex-shrink-0 w-10 h-10 lg:w-8 lg:h-8 rounded-xl bg-indigo-500 hover:bg-indigo-400 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center transition-all hover:shadow-lg hover:shadow-indigo-500/20 active:scale-95"
             >
               <Send className="w-3.5 h-3.5 text-white" />
             </button>
           </div>
-          <p className="text-center text-xs text-zinc-600 mt-2">Enter to send · Shift+Enter for new line · Conversations auto-saved</p>
+          <p className="hidden lg:block text-center text-xs text-zinc-600 mt-2">Enter to send · Shift+Enter for new line · Conversations auto-saved</p>
         </div>
       </div>
     </div>

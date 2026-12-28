@@ -60,22 +60,24 @@ export const WhiteboardPage = () => {
   };
 
   return (
-    <div className="flex h-[calc(100vh-2rem)] flex-col bg-zinc-950 text-white rounded-2xl overflow-hidden border border-white/10 shadow-2xl">
+    <div className="flex h-full md:h-[calc(100%-3rem)] md:m-6 flex-col bg-zinc-950 text-white md:rounded-2xl overflow-hidden md:border border-white/10 shadow-2xl">
       {/* Toolbar */}
-      <div className="h-16 border-b border-white/5 bg-zinc-900/50 flex items-center justify-between px-6 backdrop-blur-md z-10">
-        <div className="flex items-center gap-4">
-          <LayoutDashboard className="text-primary w-6 h-6" />
+      <div className="flex-shrink-0 border-b border-white/5 bg-zinc-900/50 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 lg:gap-4 px-3 md:px-6 py-3 backdrop-blur-md z-10">
+        <div className="flex items-center gap-2 md:gap-4 min-w-0 flex-1">
+          <LayoutDashboard className="text-primary w-6 h-6 flex-shrink-0" />
           <input 
             type="text" 
             value={boardTitle}
             onChange={(e) => setBoardTitle(e.target.value)}
-            className="bg-transparent border-none focus:outline-none focus:ring-2 focus:ring-primary/50 text-lg font-semibold px-2 py-1 rounded"
+            aria-label="Whiteboard title"
+            className="flex-1 min-w-0 bg-transparent border-none focus:outline-none focus:ring-2 focus:ring-primary/50 text-lg font-semibold px-2 py-1 rounded"
           />
         </div>
         
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 md:gap-3">
           <select 
-            className="bg-zinc-800 border border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+            aria-label="Open a saved whiteboard"
+            className="flex-1 min-w-0 lg:flex-none lg:max-w-56 h-9 bg-zinc-800 border border-white/10 rounded-lg px-3 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
             value={activeBoardId || ''}
             onChange={(e) => setActiveBoardId(e.target.value || null)}
           >
@@ -85,19 +87,19 @@ export const WhiteboardPage = () => {
             ))}
           </select>
           
-          <Button variant="secondary" onClick={handleNewBoard} className="gap-2">
+          <Button variant="secondary" onClick={handleNewBoard} className="gap-2 flex-shrink-0">
             <Plus size={16} /> New
           </Button>
           
-          <Button onClick={handleSave} disabled={saveMutation.isPending} className="gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
+          <Button onClick={handleSave} disabled={saveMutation.isPending} className="gap-2 flex-shrink-0 bg-primary text-primary-foreground hover:bg-primary/90">
             {saveMutation.isPending ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
-            Save State
+            <span>Save<span className="hidden sm:inline"> State</span></span>
           </Button>
         </div>
       </div>
 
       {/* Canvas */}
-      <div className="flex-1 relative">
+      <div className="flex-1 min-h-0 relative">
         {isBoardLoading ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/80 z-50">
             <Loader2 className="w-8 h-8 text-primary animate-spin mb-4" />

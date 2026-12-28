@@ -18,7 +18,7 @@ const app = express();
 
 // Middlewares
 app.use(helmet({ crossOriginResourcePolicy: false })); // allow images to load
-app.use(cors({ origin: FRONTEND_URL, credentials: true })); // credentials: send the session cookie
+app.use(cors({ origin: FRONTEND_URL, credentials: true, maxAge: 7200 })); // credentials: send the session cookie
 
 // Better Auth reads the raw request body, so it must be mounted before express.json()
 app.all(

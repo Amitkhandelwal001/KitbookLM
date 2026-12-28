@@ -12,24 +12,25 @@ export const performGlobalSearch = async (query: string, userId: string) => {
     const searchResults = await searchVectors(queryVector, userId, undefined, 10);
 
     // 3. Map the results and fetch document metadata from the database
-    const enrichedResults = await Promise.all(
-      searchResults.map(async (result) => {
-        const docId = result.payload?.documentId as string;
-        const document = await prisma.document.findUnique({
-          where: { id: docId },
-          select: { title: true, type: true },
-        });
+    const documents = await prisma.document.findMany({
+      where: { id: { in: searchResults.map((result) => result.payload?.documentId as string) } },
+      select: { id: true, title: true, type: true },
+    });
+    const documentsById = new Map(documents.map((doc) => [doc.id, doc]));
 
-        return {
-          id: result.id,
-          score: result.score,
-          text: result.payload?.text,
-          documentId: docId,
-          documentTitle: document?.title || 'Unknown Document',
-          documentType: document?.type || 'UNKNOWN',
-        };
-      })
-    );
+    const enrichedResults = searchResults.map((result) => {
+      const docId = result.payload?.documentId as string;
+      const document = documentsById.get(docId);
+
+      return {
+        id: result.id,
+        score: result.score,
+        text: result.payload?.text,
+        documentId: docId,
+        documentTitle: document?.title || 'Unknown Document',
+        documentType: document?.type || 'UNKNOWN',
+      };
+    });
 
     return enrichedResults;
   } catch (error) {
@@ -49,7 +50,7 @@ export const generateKnowledgeGraph = async (userId: string) => {
       id: doc.id,
       name: doc.title,
       val: 20, // Node size
-      color: doc.type === 'PDF' ? '#ef4444' : doc.type === 'IMAGE' ? '#3b82f6' : '#10b981',
+      color: /\.pdf$/i.test(doc.title) ? '#ef4444' : doc.type === 'IMAGE' ? '#3b82f6' : '#10b981',
     }));
 
     // For a real knowledge graph, we would compare document embeddings to find similarity edges.

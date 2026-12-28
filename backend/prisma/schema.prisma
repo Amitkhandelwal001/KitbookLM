@@ -85,6 +85,8 @@ model Document {
   flashcards  Flashcard[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([userId, createdAt])
 }
 
 model Podcast {
@@ -97,6 +99,8 @@ model Podcast {
   userId      String
   user        User     @relation(fields: [userId], references: [id])
   createdAt   DateTime @default(now())
+
+  @@index([userId, createdAt])
 }
 
 model Note {
@@ -109,6 +113,8 @@ model Note {
   user        User     @relation(fields: [userId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([documentId, userId])
 }
 
 model Flashcard {
@@ -121,6 +127,8 @@ model Flashcard {
   user        User     @relation(fields: [userId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([documentId, userId])
 }
 
 model Chat {
@@ -131,6 +139,8 @@ model Chat {
   messages  Message[]
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+
+  @@index([userId, updatedAt])
 }
 
 model Message {
@@ -143,6 +153,9 @@ model Message {
   parent    Message? @relation("MessageToMessage", fields: [parentId], references: [id], onDelete: SetNull)
   children  Message[] @relation("MessageToMessage")
   createdAt DateTime @default(now())
+
+  @@index([chatId, createdAt])
+  @@index([parentId])
 }
 
 model Whiteboard {
@@ -153,6 +166,8 @@ model Whiteboard {
   user      User     @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
 }
 
 model CalendarEvent {
@@ -165,4 +180,6 @@ model CalendarEvent {
   user        User     @relation(fields: [userId], references: [id])
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@index([userId, date])
 }

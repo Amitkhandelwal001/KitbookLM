@@ -37,7 +37,7 @@ export const FlashcardCarousel = ({ flashcards }: FlashcardCarouselProps) => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center py-10">
+    <div className="flex flex-col items-center justify-center py-2 md:py-10">
       <div 
         className="relative w-full max-w-2xl h-80 perspective-1000 cursor-pointer group"
         onClick={() => setIsFlipped(!isFlipped)}
@@ -48,32 +48,32 @@ export const FlashcardCarousel = ({ flashcards }: FlashcardCarouselProps) => {
           }`}
         >
           {/* Front */}
-          <div className="absolute w-full h-full backface-hidden bg-zinc-900/80 backdrop-blur-md border border-white/10 rounded-3xl p-8 flex flex-col items-center justify-center shadow-2xl hover:border-primary/50 transition-colors">
+          <div className="absolute w-full h-full backface-hidden bg-zinc-900/80 backdrop-blur-md border border-white/10 rounded-3xl px-5 py-14 md:px-8 flex flex-col items-center justify-center shadow-2xl hover:border-primary/50 transition-colors">
             <span className="absolute top-6 left-6 text-xs font-bold uppercase tracking-widest text-primary">Question</span>
-            <h3 className="text-2xl text-center font-medium text-white leading-relaxed">
+            <h3 className="max-h-full overflow-y-auto text-lg md:text-2xl text-center font-medium text-white leading-relaxed">
               {currentCard.question}
             </h3>
             <span className="absolute bottom-6 text-sm text-zinc-500">Click to reveal answer</span>
           </div>
           
           {/* Back */}
-          <div className="absolute w-full h-full backface-hidden bg-primary/10 backdrop-blur-md border border-primary/30 rounded-3xl p-8 flex flex-col items-center justify-center shadow-2xl rotate-y-180 hover:bg-primary/20 transition-colors">
+          <div className="absolute w-full h-full backface-hidden bg-primary/10 backdrop-blur-md border border-primary/30 rounded-3xl px-5 py-14 md:px-8 flex flex-col items-center justify-center shadow-2xl rotate-y-180 hover:bg-primary/20 transition-colors">
             <span className="absolute top-6 left-6 text-xs font-bold uppercase tracking-widest text-primary">Answer</span>
-            <p className="text-xl text-center text-zinc-100 leading-relaxed">
+            <p className="max-h-full overflow-y-auto text-base md:text-xl text-center text-zinc-100 leading-relaxed">
               {currentCard.answer}
             </p>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center gap-6 mt-10">
-        <Button variant="outline" size="icon" onClick={handlePrev} className="rounded-full bg-transparent border-white/10 hover:bg-white/5">
+      <div className="flex items-center gap-6 mt-6 md:mt-10">
+        <Button variant="outline" size="icon" onClick={handlePrev} aria-label="Previous card" className="w-11 h-11 rounded-full bg-transparent border-white/10 hover:bg-white/5">
           <ChevronLeft className="w-5 h-5 text-white" />
         </Button>
         <span className="text-zinc-400 font-medium tracking-widest">
           {currentIndex + 1} / {flashcards.length}
         </span>
-        <Button variant="outline" size="icon" onClick={handleNext} className="rounded-full bg-transparent border-white/10 hover:bg-white/5">
+        <Button variant="outline" size="icon" onClick={handleNext} aria-label="Next card" className="w-11 h-11 rounded-full bg-transparent border-white/10 hover:bg-white/5">
           <ChevronRight className="w-5 h-5 text-white" />
         </Button>
       </div>

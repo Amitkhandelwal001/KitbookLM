@@ -52,7 +52,7 @@ export const UploadDropzone = () => {
     <div className="w-full">
       <div
         {...getRootProps()}
-        className={`relative border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer transition-all duration-200
+        className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-10 text-center cursor-pointer transition-all duration-200
           ${mutation.isPending ? 'cursor-not-allowed opacity-80' : ''}
           ${isDragActive
             ? 'border-indigo-500 bg-indigo-500/5 scale-[1.01]'

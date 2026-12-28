@@ -46,11 +46,8 @@ export const updateEvent = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params;
   const { title, description, date, color } = req.body;
 
-  const existing = await prisma.calendarEvent.findFirst({ where: { id, userId } });
-  if (!existing) throw new AppError('Event not found', 404);
-
-  const event = await prisma.calendarEvent.update({
-    where: { id },
+  const [event] = await prisma.calendarEvent.updateManyAndReturn({
+    where: { id, userId },
     data: {
       ...(title && { title }),
       ...(description !== undefined && { description }),
@@ -58,6 +55,7 @@ export const updateEvent = asyncHandler(async (req: Request, res: Response) => {
       ...(color && { color }),
     },
   });
+  if (!event) throw new AppError('Event not found', 404);
 
   res.status(200).json({ status: 'success', data: event });
 });
@@ -68,10 +66,8 @@ export const deleteEvent = asyncHandler(async (req: Request, res: Response) => {
 
   const { id } = req.params;
 
-  const existing = await prisma.calendarEvent.findFirst({ where: { id, userId } });
-  if (!existing) throw new AppError('Event not found', 404);
-
-  await prisma.calendarEvent.delete({ where: { id } });
+  const { count } = await prisma.calendarEvent.deleteMany({ where: { id, userId } });
+  if (count === 0) throw new AppError('Event not found', 404);
 
   res.status(200).json({ status: 'success', message: 'Event deleted' });
 });

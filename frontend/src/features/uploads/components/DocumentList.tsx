@@ -2,10 +2,8 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchDocumentsFn, deleteDocumentFn } from '../services/upload.api';
 import { Document } from '../types';
-import {
-  FileText, FileImage, File, Trash2, Eye, Loader2,
-  AlertTriangle, X, Clock, HardDrive
-} from 'lucide-react';
+import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
+import { FileText, FileImage, File, Trash2, Eye, Loader2, Clock, HardDrive } from 'lucide-react';
 
 const API_URL = 'http://localhost:5001/api';
 
@@ -31,54 +29,6 @@ const formatSize = (bytes: number) =>
 
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-
-// Confirm delete modal
-const DeleteModal = ({
-  doc,
-  onConfirm,
-  onCancel,
-  isDeleting,
-}: {
-  doc: Document;
-  onConfirm: () => void;
-  onCancel: () => void;
-  isDeleting: boolean;
-}) => (
-  <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-    <div className="bg-zinc-900 border border-white/10 rounded-2xl p-6 w-full max-w-sm shadow-2xl">
-      <div className="flex items-start gap-4 mb-5">
-        <div className="w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center flex-shrink-0">
-          <AlertTriangle className="w-5 h-5 text-red-400" />
-        </div>
-        <div>
-          <h3 className="text-base font-semibold text-white">Delete Document?</h3>
-          <p className="text-sm text-zinc-400 mt-1">
-            "<span className="text-zinc-200">{doc.title}</span>" will be permanently deleted along with all its AI-generated data.
-          </p>
-        </div>
-        <button onClick={onCancel} className="text-zinc-500 hover:text-white ml-auto flex-shrink-0">
-          <X className="w-4 h-4" />
-        </button>
-      </div>
-      <div className="flex gap-3">
-        <button
-          onClick={onCancel}
-          className="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-400 border border-white/10 hover:bg-zinc-800 transition-colors"
-        >
-          Cancel
-        </button>
-        <button
-          onClick={onConfirm}
-          disabled={isDeleting}
-          className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-500 hover:bg-red-400 disabled:opacity-60 transition-colors flex items-center justify-center gap-2"
-        >
-          {isDeleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-          {isDeleting ? 'Deleting...' : 'Delete'}
-        </button>
-      </div>
-    </div>
-  </div>
-);
 
 export const DocumentList = () => {
   const queryClient = useQueryClient();
@@ -116,7 +66,7 @@ export const DocumentList = () => {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
         {[1, 2, 3].map((i) => (
           <div key={i} className="h-24 bg-zinc-900/40 rounded-2xl border border-white/5 animate-pulse" />
         ))}
@@ -147,15 +97,17 @@ export const DocumentList = () => {
   return (
     <>
       {confirmDelete && (
-        <DeleteModal
-          doc={confirmDelete}
+        <ConfirmDeleteDialog
+          title="Delete Document?"
           onConfirm={() => deleteMutation.mutate(confirmDelete.id)}
           onCancel={() => setConfirmDelete(null)}
           isDeleting={deletingId === confirmDelete.id}
-        />
+        >
+          "<span className="text-zinc-200">{confirmDelete.title}</span>" will be permanently deleted along with all its AI-generated data.
+        </ConfirmDeleteDialog>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
         {documents.map((doc) => (
           <div
             key={doc.id}
@@ -186,7 +138,7 @@ export const DocumentList = () => {
             <div className="flex gap-2 pt-2 border-t border-white/5">
               <button
                 onClick={() => handleView(doc)}
-                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-zinc-300 bg-zinc-800/60 hover:bg-zinc-700 hover:text-white transition-colors"
+                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 md:py-2 rounded-xl text-xs font-medium text-zinc-300 bg-zinc-800/60 hover:bg-zinc-700 hover:text-white transition-colors"
               >
                 <Eye className="w-3.5 h-3.5" />
                 View
@@ -194,7 +146,7 @@ export const DocumentList = () => {
               <button
                 onClick={() => setConfirmDelete(doc)}
                 disabled={deletingId === doc.id}
-                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-red-400 bg-red-400/5 hover:bg-red-400/15 border border-red-400/10 hover:border-red-400/30 transition-colors disabled:opacity-50"
+                className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 md:py-2 rounded-xl text-xs font-medium text-red-400 bg-red-400/5 hover:bg-red-400/15 border border-red-400/10 hover:border-red-400/30 transition-colors disabled:opacity-50"
               >
                 {deletingId === doc.id
                   ? <Loader2 className="w-3.5 h-3.5 animate-spin" />

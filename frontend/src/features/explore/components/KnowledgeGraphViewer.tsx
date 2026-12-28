@@ -14,26 +14,18 @@ export const KnowledgeGraphViewer = () => {
     queryFn: () => fetchKnowledgeGraphFn(),
   });
 
+  // Runs again once the graph is on screen: the container doesn't exist while data is loading
+  const hasGraph = (graphData?.nodes?.length ?? 0) > 1;
   useEffect(() => {
-    if (containerRef.current) {
-      setDimensions({
-        width: containerRef.current.clientWidth,
-        height: containerRef.current.clientHeight,
-      });
-    }
+    const container = containerRef.current;
+    if (!container) return;
 
-    const handleResize = () => {
-      if (containerRef.current) {
-        setDimensions({
-          width: containerRef.current.clientWidth,
-          height: containerRef.current.clientHeight,
-        });
-      }
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+    const observer = new ResizeObserver(() => {
+      setDimensions({ width: container.clientWidth, height: container.clientHeight });
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [hasGraph]);
 
   if (isLoading) {
     return (
@@ -44,7 +36,7 @@ export const KnowledgeGraphViewer = () => {
     );
   }
 
-  if (!graphData || !graphData.nodes || graphData.nodes.length <= 1) {
+  if (!hasGraph) {
     return (
       <div className="w-full h-full flex flex-col items-center justify-center text-zinc-500 text-center px-4">
         <p>Not enough data to construct a graph.</p>
@@ -55,12 +47,12 @@ export const KnowledgeGraphViewer = () => {
 
   return (
     <div ref={containerRef} className="w-full h-full relative rounded-2xl overflow-hidden border border-white/5 bg-zinc-950">
-      <div className="absolute top-4 left-4 z-10 bg-zinc-900/80 backdrop-blur-sm border border-white/10 rounded-xl p-4 pointer-events-none">
+      <div className="absolute bottom-2 left-2 md:bottom-auto md:top-4 md:left-4 z-10 bg-zinc-900/80 backdrop-blur-sm border border-white/10 rounded-xl p-3 md:p-4 pointer-events-none">
         <h3 className="text-sm font-semibold text-white mb-2">Graph Legend</h3>
         <div className="space-y-2 text-xs">
           <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#ef4444]"></span> PDF Documents</div>
           <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#3b82f6]"></span> Image Documents</div>
-          <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#10b981]"></span> YouTube / Web</div>
+          <div className="flex items-center gap-2"><span className="w-3 h-3 rounded-full bg-[#10b981]"></span> Other Documents</div>
           <div className="flex items-center gap-2 mt-2 pt-2 border-t border-white/10"><span className="w-4 h-4 rounded-full bg-[#a855f7]"></span> Global Knowledge Base</div>
         </div>
       </div>
@@ -86,7 +78,8 @@ export const KnowledgeGraphViewer = () => {
           }
         }}
         nodeCanvasObject={(node, ctx, globalScale) => {
-          const label = node.name as string;
+          const name = node.name as string;
+          const label = name.length > 24 ? `${name.slice(0, 24)}…` : name; // full name shows on hover
           const fontSize = 12 / globalScale;
           ctx.font = `${fontSize}px Sans-Serif`;
           

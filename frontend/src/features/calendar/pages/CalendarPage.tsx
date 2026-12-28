@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   fetchEventsFn,
@@ -17,6 +17,8 @@ import {
   Clock,
   Edit3,
 } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader';
+import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = [
@@ -41,6 +43,7 @@ export const CalendarPage = () => {
   const today = new Date();
   const [viewDate, setViewDate] = useState(new Date(today.getFullYear(), today.getMonth(), 1));
   const [modal, setModal] = useState<EventModal>({ open: false, mode: 'create' });
+  const [eventToDelete, setEventToDelete] = useState<CalendarEvent | null>(null);
   const [form, setForm] = useState({ title: '', description: '', color: '#6366f1' });
 
   const month = viewDate.getMonth() + 1;
@@ -70,6 +73,7 @@ export const CalendarPage = () => {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteEventFn(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['calendarEvents'] }),
+    onSettled: () => setEventToDelete(null),
   });
 
   const prevMonth = () => setViewDate(new Date(year, viewDate.getMonth() - 1, 1));
@@ -126,41 +130,41 @@ export const CalendarPage = () => {
     today.getFullYear() === year;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto">
+    <div className="max-w-6xl mx-auto">
       {/* Header */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-            <Calendar className="w-8 h-8 text-indigo-400" />
-            Calendar
-          </h1>
-          <p className="text-zinc-400 mt-1">Track your study activities and goals</p>
-        </div>
-        <div className="flex items-center gap-4">
+      <PageHeader
+        icon={Calendar}
+        iconClassName="text-indigo-400"
+        title="Calendar"
+        description="Track your study activities and goals"
+      >
+        <div className="flex items-center gap-2 md:gap-4">
           <button
             onClick={prevMonth}
-            className="p-2 rounded-xl bg-zinc-900 border border-white/10 hover:bg-zinc-800 transition text-zinc-300"
+            aria-label="Previous month"
+            className="p-2.5 rounded-xl bg-zinc-900 border border-white/10 hover:bg-zinc-800 transition text-zinc-300"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <h2 className="text-xl font-semibold text-white min-w-[180px] text-center">
+          <h2 className="flex-1 text-lg md:text-xl font-semibold text-white lg:min-w-[180px] text-center">
             {MONTHS[viewDate.getMonth()]} {year}
           </h2>
           <button
             onClick={nextMonth}
-            className="p-2 rounded-xl bg-zinc-900 border border-white/10 hover:bg-zinc-800 transition text-zinc-300"
+            aria-label="Next month"
+            className="p-2.5 rounded-xl bg-zinc-900 border border-white/10 hover:bg-zinc-800 transition text-zinc-300"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
         </div>
-      </div>
+      </PageHeader>
 
       {/* Calendar Grid */}
       <div className="bg-zinc-950/60 border border-white/5 rounded-2xl overflow-hidden shadow-2xl">
         {/* Day headers */}
         <div className="grid grid-cols-7 border-b border-white/5">
           {DAYS.map((d) => (
-            <div key={d} className="py-3 text-center text-xs font-semibold text-zinc-500 uppercase tracking-wider">
+            <div key={d} className="py-2.5 md:py-3 text-center text-[11px] md:text-xs font-semibold text-zinc-500 uppercase md:tracking-wider">
               {d}
             </div>
           ))}
@@ -174,7 +178,7 @@ export const CalendarPage = () => {
               <div
                 key={idx}
                 onClick={() => day && openCreate(new Date(year, viewDate.getMonth(), day))}
-                className={`min-h-[110px] p-2 border-b border-r border-white/5 relative group cursor-pointer transition-colors
+                className={`min-w-0 min-h-[60px] md:min-h-[110px] p-1 md:p-2 border-b border-r border-white/5 relative group cursor-pointer transition-colors
                   ${day ? 'hover:bg-white/[0.02]' : 'bg-zinc-950/30 cursor-default'}
                   ${idx % 7 === 6 ? 'border-r-0' : ''}
                 `}
@@ -182,7 +186,7 @@ export const CalendarPage = () => {
                 {day && (
                   <>
                     {/* Day number */}
-                    <div className={`w-7 h-7 flex items-center justify-center rounded-full text-sm font-medium mb-1 transition-colors
+                    <div className={`w-7 h-7 mx-auto md:mx-0 flex items-center justify-center rounded-full text-sm font-medium mb-1 transition-colors
                       ${isToday(day)
                         ? 'bg-indigo-500 text-white font-bold'
                         : 'text-zinc-400 group-hover:text-white'
@@ -193,13 +197,19 @@ export const CalendarPage = () => {
                     {/* Add button on hover */}
                     <button
                       onClick={(e) => { e.stopPropagation(); openCreate(new Date(year, viewDate.getMonth(), day)); }}
-                      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity w-5 h-5 rounded-full bg-indigo-500/30 hover:bg-indigo-500 flex items-center justify-center"
+                      aria-label="Add activity"
+                      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity w-5 h-5 rounded-full bg-indigo-500/30 hover:bg-indigo-500 hidden md:flex items-center justify-center"
                     >
                       <Plus className="w-3 h-3 text-white" />
                     </button>
 
-                    {/* Events */}
-                    <div className="space-y-1">
+                    {/* Events: dots on phones, titles on larger screens */}
+                    <div className="flex md:hidden justify-center gap-1">
+                      {dayEvents.slice(0, 4).map((event) => (
+                        <span key={event.id} className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: event.color }} />
+                      ))}
+                    </div>
+                    <div className="hidden md:block space-y-1">
                       {dayEvents.slice(0, 3).map((event) => (
                         <div
                           key={event.id}
@@ -224,7 +234,7 @@ export const CalendarPage = () => {
 
       {/* Upcoming events sidebar summary */}
       {events.length > 0 && (
-        <div className="mt-6 bg-zinc-950/40 border border-white/5 rounded-2xl p-5">
+        <div className="mt-6 bg-zinc-950/40 border border-white/5 rounded-2xl p-4 md:p-5">
           <h3 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider mb-4 flex items-center gap-2">
             <Clock className="w-4 h-4" /> This Month's Activities
           </h3>
@@ -242,8 +252,9 @@ export const CalendarPage = () => {
                   <p className="text-xs text-zinc-500">{new Date(event.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
                 </div>
                 <button
-                  onClick={(e) => { e.stopPropagation(); deleteMutation.mutate(event.id); }}
-                  className="opacity-0 group-hover:opacity-100 transition-opacity text-zinc-600 hover:text-red-400"
+                  onClick={(e) => { e.stopPropagation(); setEventToDelete(event); }}
+                  aria-label={`Delete ${event.title}`}
+                  className="p-2 -m-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity text-zinc-600 hover:text-red-400"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -253,16 +264,27 @@ export const CalendarPage = () => {
         </div>
       )}
 
+      {eventToDelete && (
+        <ConfirmDeleteDialog
+          title="Delete Activity?"
+          onConfirm={() => deleteMutation.mutate(eventToDelete.id)}
+          onCancel={() => setEventToDelete(null)}
+          isDeleting={deleteMutation.isPending}
+        >
+          "<span className="text-zinc-200">{eventToDelete.title}</span>" will be permanently deleted.
+        </ConfirmDeleteDialog>
+      )}
+
       {/* Modal */}
       {modal.open && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-zinc-900 border border-white/10 rounded-2xl p-6 w-full max-w-md shadow-2xl">
+          <div className="bg-zinc-900 border border-white/10 rounded-2xl p-5 sm:p-6 w-full max-w-md max-h-full overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-semibold text-white flex items-center gap-2">
                 {modal.mode === 'create' ? <Plus className="w-5 h-5 text-indigo-400" /> : <Edit3 className="w-5 h-5 text-indigo-400" />}
                 {modal.mode === 'create' ? 'New Activity' : 'Edit Activity'}
               </h3>
-              <button onClick={closeModal} className="text-zinc-500 hover:text-white transition-colors">
+              <button onClick={closeModal} aria-label="Close" className="p-2 -m-2 text-zinc-500 hover:text-white transition-colors">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -281,7 +303,7 @@ export const CalendarPage = () => {
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   placeholder="e.g. Study Python Chapter 5"
-                  className="w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-zinc-600 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  className="w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-zinc-600 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                   autoFocus
                 />
               </div>
@@ -293,7 +315,7 @@ export const CalendarPage = () => {
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Optional notes..."
                   rows={3}
-                  className="w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-zinc-600 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none"
+                  className="w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-zinc-600 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none"
                 />
               </div>
 
@@ -305,7 +327,8 @@ export const CalendarPage = () => {
                       key={c}
                       onClick={() => setForm({ ...form, color: c })}
                       className={`w-7 h-7 rounded-full transition-all ${form.color === c ? 'ring-2 ring-offset-2 ring-offset-zinc-900 scale-110' : 'hover:scale-105'}`}
-                      style={{ backgroundColor: c, ringColor: c }}
+                      aria-label={`Color ${c}`}
+                      style={{ backgroundColor: c, '--tw-ring-color': c } as CSSProperties}
                     />
                   ))}
                 </div>
@@ -314,11 +337,12 @@ export const CalendarPage = () => {
               <div className="flex gap-3 pt-2">
                 {modal.mode === 'edit' && modal.event && (
                   <button
-                    onClick={() => { deleteMutation.mutate(modal.event!.id); closeModal(); }}
-                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium text-red-400 border border-red-400/20 hover:bg-red-400/10 transition-colors"
+                    onClick={() => { setEventToDelete(modal.event!); closeModal(); }}
+                    aria-label="Delete"
+                    className="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-sm font-medium text-red-400 border border-red-400/20 hover:bg-red-400/10 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
-                    Delete
+                    <span className="hidden sm:inline">Delete</span>
                   </button>
                 )}
                 <button
@@ -330,7 +354,7 @@ export const CalendarPage = () => {
                 <button
                   onClick={handleSubmit}
                   disabled={!form.title.trim() || createMutation.isPending || updateMutation.isPending}
-                  className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white transition-all disabled:opacity-50"
+                  className="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold text-white whitespace-nowrap transition-all disabled:opacity-50"
                   style={{ backgroundColor: form.color }}
                 >
                   {createMutation.isPending || updateMutation.isPending ? 'Saving...' : modal.mode === 'create' ? 'Add Activity' : 'Save Changes'}

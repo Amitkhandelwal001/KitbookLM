@@ -57,8 +57,10 @@ export const fetchStudyData = asyncHandler(async (req: Request, res: Response) =
 
   if (!userId) return res.status(401).json({ status: 'fail', message: 'Unauthorized' });
 
-  const note = await getNotesByDocument(documentId as string, userId);
-  const flashcards = await getFlashcardsByDocument(documentId as string, userId);
+  const [note, flashcards] = await Promise.all([
+    getNotesByDocument(documentId as string, userId),
+    getFlashcardsByDocument(documentId as string, userId),
+  ]);
 
   res.status(200).json({
     status: 'success',

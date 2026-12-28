@@ -1,14 +1,18 @@
+import { Suspense } from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
-import { LayoutDashboard, MessageSquare, Compass, Calendar, BookOpen, LogOut, FileText, PenTool, Video } from 'lucide-react';
+import { LayoutDashboard, MessageSquare, Compass, Calendar, BookOpen, LogOut, FileText, PenTool, Video, ArrowLeft, Loader2 } from 'lucide-react';
 
 export const DashboardLayout = () => {
   const { data: session } = authClient.useSession();
   const user = session?.user;
   const queryClient = useQueryClient();
   const location = useLocation();
+  const isDashboard = location.pathname === '/dashboard';
+  // These pages manage their own height and spacing
+  const isFullHeight = ['/chat', '/whiteboard'].includes(location.pathname);
 
   const logout = async () => {
     await authClient.signOut();
@@ -27,7 +31,7 @@ export const DashboardLayout = () => {
   ];
 
   return (
-    <div className="flex h-screen bg-background text-foreground overflow-hidden">
+    <div className="flex h-dvh bg-background text-foreground overflow-hidden">
       {/* Sidebar */}
       <aside className="w-64 border-r border-border bg-card/30 flex flex-col hidden md:flex">
         <div className="p-6 flex items-center gap-2">
@@ -37,7 +41,7 @@ export const DashboardLayout = () => {
           <span className="text-xl font-semibold tracking-tight">KitbookLM</span>
         </div>
         
-        <nav className="flex-1 px-4 space-y-2 mt-4">
+        <nav className="flex-1 min-h-0 overflow-y-auto px-4 space-y-2 mt-4">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname.startsWith(item.href);
@@ -73,17 +77,43 @@ export const DashboardLayout = () => {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 flex flex-col overflow-hidden relative">
+      <main className="flex-1 min-w-0 flex flex-col overflow-hidden relative">
         <div className="absolute top-[-20%] right-[-10%] w-[50%] h-[50%] bg-primary/5 blur-[150px] rounded-full pointer-events-none" />
         
-        {/* Mobile Header Placeholder */}
-        <header className="h-16 border-b border-border flex items-center px-6 md:hidden">
+        {/* Mobile Header */}
+        <header className="h-14 flex-shrink-0 border-b border-border flex items-center px-4 md:hidden">
+          {!isDashboard && (
+            <Link
+              to="/dashboard"
+              aria-label="Back to dashboard"
+              className="-ml-2 mr-1 w-11 h-11 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground active:bg-secondary/50 transition-colors"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Link>
+          )}
           <span className="text-lg font-semibold">KitbookLM</span>
+          {isDashboard && (
+            <button
+              onClick={logout}
+              className="ml-auto -mr-2 h-11 px-2 flex items-center gap-2 rounded-lg text-sm text-muted-foreground hover:text-foreground active:bg-secondary/50 transition-colors"
+            >
+              <LogOut className="w-4 h-4" />
+              Logout
+            </button>
+          )}
         </header>
 
         {/* Page Content */}
-        <div className="flex-1 overflow-auto p-6 md:p-8 z-10">
-          <Outlet />
+        <div className={`flex-1 min-h-0 z-10 ${isFullHeight ? 'overflow-hidden' : 'overflow-y-auto overflow-x-hidden p-4 sm:p-6 md:p-8'}`}>
+          <Suspense
+            fallback={
+              <div className="h-full flex items-center justify-center">
+                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </div>
       </main>
     </div>

@@ -81,22 +81,22 @@ export const DashboardPage = () => {
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return (
-    <div className="max-w-5xl mx-auto space-y-10">
+    <div className="max-w-6xl mx-auto space-y-6 md:space-y-8">
       {/* Hero greeting */}
-      <div className="relative pt-4">
+      <div className="relative">
         {/* Glow backdrop */}
-        <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-96 h-40 bg-indigo-500/10 blur-3xl rounded-full pointer-events-none" />
+        <div className="absolute -top-10 left-1/2 -translate-x-1/2 w-72 sm:w-96 h-40 bg-indigo-500/10 blur-3xl rounded-full pointer-events-none" />
 
-        <div className="relative text-center py-12">
+        <div className="relative text-center py-6 md:py-8">
           {/* Avatar initial */}
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl font-bold text-white mx-auto mb-5 shadow-lg shadow-indigo-500/20">
             {firstName.charAt(0).toUpperCase()}
           </div>
 
-          <h1 className="text-4xl font-bold text-white tracking-tight">
+          <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight">
             {greeting}, <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-purple-400">{firstName}</span>! 👋
           </h1>
-          <p className="text-zinc-500 mt-3 text-lg max-w-md mx-auto">
+          <p className="text-zinc-400 mt-3 text-base md:text-lg max-w-xl mx-auto">
             Ready to learn something new today? Pick a tool to get started.
           </p>
 
@@ -114,22 +114,22 @@ export const DashboardPage = () => {
 
       {/* Feature grid */}
       <div>
-        <h2 className="text-sm font-semibold text-zinc-500 uppercase tracking-widest mb-5">Your Tools</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <h2 className="text-sm font-semibold text-zinc-500 uppercase tracking-widest mb-4">Your Tools</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           {FEATURES.map((feature) => {
             const Icon = feature.icon;
             return (
               <button
                 key={feature.label}
                 onClick={() => navigate(feature.href)}
-                className={`group text-left p-5 rounded-2xl border bg-gradient-to-br ${feature.color} ${feature.border} transition-all duration-200 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/20`}
+                className={`group flex flex-col items-start text-left p-4 md:p-5 rounded-2xl border last:col-span-2 bg-gradient-to-br ${feature.color} ${feature.border} transition-all duration-200 hover:scale-[1.02] hover:shadow-xl hover:shadow-black/20`}
               >
-                <div className={`w-10 h-10 rounded-xl bg-black/20 flex items-center justify-center mb-4 ${feature.iconColor} group-hover:scale-110 transition-transform`}>
+                <div className={`w-10 h-10 rounded-xl bg-black/20 flex items-center justify-center mb-3 md:mb-4 ${feature.iconColor} group-hover:scale-110 transition-transform`}>
                   <Icon className="w-5 h-5" />
                 </div>
                 <h3 className="text-sm font-semibold text-white mb-1">{feature.label}</h3>
-                <p className="text-xs text-zinc-500 leading-relaxed">{feature.description}</p>
-                <div className={`mt-3 text-xs ${feature.iconColor} flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity`}>
+                <p className="text-xs text-zinc-400 leading-relaxed">{feature.description}</p>
+                <div className={`mt-3 text-xs ${feature.iconColor} hidden md:flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity`}>
                   Open <ArrowRight className="w-3 h-3" />
                 </div>
               </button>

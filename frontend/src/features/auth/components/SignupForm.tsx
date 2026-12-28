@@ -40,7 +40,7 @@ export const SignupForm = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {mutation.isError && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" className="text-red-400">
           <AlertDescription>
             {mutation.error.message}
           </AlertDescription>
@@ -50,19 +50,19 @@ export const SignupForm = () => {
       <div className="space-y-2">
         <Label htmlFor="name">Name</Label>
         <Input id="name" placeholder="John Doe" {...register('name')} />
-        {errors.name && <p className="text-sm text-destructive">{errors.name.message}</p>}
+        {errors.name && <p className="text-sm text-red-400">{errors.name.message}</p>}
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="email">Email</Label>
         <Input id="email" type="email" placeholder="john@example.com" {...register('email')} />
-        {errors.email && <p className="text-sm text-destructive">{errors.email.message}</p>}
+        {errors.email && <p className="text-sm text-red-400">{errors.email.message}</p>}
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="password">Password</Label>
         <Input id="password" type="password" {...register('password')} />
-        {errors.password && <p className="text-sm text-destructive">{errors.password.message}</p>}
+        {errors.password && <p className="text-sm text-red-400">{errors.password.message}</p>}
       </div>
 
       <Button type="submit" className="w-full" disabled={mutation.isPending}>

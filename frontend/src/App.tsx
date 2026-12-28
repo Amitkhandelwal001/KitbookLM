@@ -7,6 +7,7 @@ import { ProtectedRoute } from './routes/ProtectedRoute';
 import { PublicRoute } from './routes/PublicRoute';
 
 // Each page is downloaded only when it is first opened
+const LandingPage = lazy(() => import('./features/landing/pages/LandingPage').then((m) => ({ default: m.LandingPage })));
 const LoginPage = lazy(() => import('./features/auth/pages/LoginPage').then((m) => ({ default: m.LoginPage })));
 const SignupPage = lazy(() => import('./features/auth/pages/SignupPage').then((m) => ({ default: m.SignupPage })));
 const UploadsPage = lazy(() => import('./features/uploads/pages/UploadsPage').then((m) => ({ default: m.UploadsPage })));
@@ -22,6 +23,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route element={<PublicRoute />}>
+          <Route path="/" element={<Suspense fallback={null}><LandingPage /></Suspense>} />
           <Route element={<Suspense fallback={null}><AuthLayout /></Suspense>}>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />

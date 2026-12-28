@@ -107,7 +107,7 @@ model Podcast {
   audioUrl    String
   duration    Int?     // duration in seconds
   documentId  String
-  document    Document @relation(fields: [documentId], references: [id])
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
   userId      String
   user        User     @relation(fields: [userId], references: [id])
   createdAt   DateTime @default(now())
@@ -120,7 +120,7 @@ model Note {
   title       String
   content     String   // Markdown content
   documentId  String
-  document    Document @relation(fields: [documentId], references: [id])
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
   userId      String
   user        User     @relation(fields: [userId], references: [id])
   createdAt   DateTime @default(now())
@@ -134,7 +134,7 @@ model Flashcard {
   question    String
   answer      String
   documentId  String
-  document    Document @relation(fields: [documentId], references: [id])
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
   userId      String
   user        User     @relation(fields: [userId], references: [id])
   createdAt   DateTime @default(now())
@@ -173,7 +173,7 @@ model Message {
 model Whiteboard {
   id        String   @id @default(uuid())
   title     String
-  data      Json     // Stores the tldraw canvas state
+  data      Json     // Excalidraw drawing; boards from before the switch hold tldraw data
   userId    String
   user      User     @relation(fields: [userId], references: [id])
   createdAt DateTime @default(now())

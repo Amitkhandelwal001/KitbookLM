@@ -93,7 +93,7 @@ export const sendMessage = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const getChatHistory = asyncHandler(async (req: Request, res: Response) => {
-  const { chatId } = req.params;
+  const chatId = req.params.chatId as string;
   const userId = req.user?.id;
 
   if (!userId) throw new AppError('Unauthorized', 401);

@@ -1,46 +1,44 @@
 import fs from 'fs';
-import path from 'path';
 import { findUserById } from '../repositories/user.repository';
 import { createDocument, getDocumentsByUser, getDocumentById, deleteDocument } from '../repositories/document.repository';
 import { AppError } from '../utils/AppError';
 import prisma from '../utils/prisma';
 import cloudinary from '../config/cloudinary.config';
-import { processDocumentBackground } from './documentProcessor.service';
+import { extractDocumentText, indexDocumentText } from './documentProcessor.service';
+import { deleteCloudinaryFile, getSignedFileUrl } from '../utils/cloudinaryFile';
 
 const MAX_STORAGE_LIMIT = 100 * 1024 * 1024; // 100MB
 
 export const processFileUpload = async (userId: string, file: Express.Multer.File) => {
-  const user = await findUserById(userId);
-  if (!user) {
-    // Delete local temp file
+  try {
+    return await storeFile(userId, file);
+  } finally {
+    // The local copy is only needed while uploading
     if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
-    throw new AppError('User not found', 404);
   }
+};
+
+const storeFile = async (userId: string, file: Express.Multer.File) => {
+  const user = await findUserById(userId);
+  if (!user) throw new AppError('User not found', 404);
 
   const newTotalStorage = user.storageUsed + file.size;
   if (newTotalStorage > MAX_STORAGE_LIMIT) {
-    if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
     throw new AppError('Upload limit of 100MB exceeded.', 400);
   }
 
   const fileType = file.mimetype.split('/')[0] === 'image' ? 'IMAGE' : 'DOCUMENT';
 
-  let fileUrl = '';
-  try {
-    // Upload to Cloudinary
-    const result = await cloudinary.uploader.upload(file.path, {
-      resource_type: 'auto',
-      folder: `kitbooklm/users/${user.id}`,
-    });
-    fileUrl = result.secure_url;
-    // Delete local temp file after successful cloud upload
-    if (fs.existsSync(file.path)) fs.unlinkSync(file.path);
-  } catch (error) {
-    console.error('Cloudinary upload error:', error);
-    // FALLBACK: If Cloudinary fails (e.g. free tier PDF restriction), 
-    // keep the file locally so we can still extract text from it.
-    fileUrl = file.path;
-  }
+  const [text, fileUrl] = await Promise.all([
+    extractDocumentText(file.path, file.originalname),
+    cloudinary.uploader
+      .upload(file.path, { resource_type: 'auto', folder: `kitbooklm/users/${user.id}` })
+      .then((result) => result.secure_url)
+      .catch((error) => {
+        console.error('Cloudinary upload error:', error);
+        throw new AppError('Could not store the file. Please try again.', 502);
+      }),
+  ]);
 
   // Transaction to update user storage and create document
   const document = await prisma.$transaction(async (tx) => {
@@ -48,7 +46,7 @@ export const processFileUpload = async (userId: string, file: Express.Multer.Fil
       data: {
         title: file.originalname,
         type: fileType,
-        url: fileUrl, // Store Cloudinary URL or local fallback path
+        url: fileUrl,
         size: file.size,
         userId: user.id,
       },
@@ -62,10 +60,10 @@ export const processFileUpload = async (userId: string, file: Express.Multer.Fil
     return doc;
   });
 
-  // Fire and forget background processing
-  processDocumentBackground(document.id, user.id);
+  // Fire and forget: indexing can take a while for long documents
+  if (text) indexDocumentText(document.id, user.id, text);
 
-  return document;
+  return { document, textFound: text.length > 0 };
 };
 
 export const fetchUserDocuments = async (userId: string) => {
@@ -77,7 +75,7 @@ export const getDocumentUrl = async (documentId: string, userId: string) => {
   if (!doc) throw new AppError('Document not found', 404);
 
   const isLocal = doc.url.startsWith('/') || doc.url.includes('/uploads/');
-  return { url: doc.url, isLocal, doc };
+  return { url: isLocal ? doc.url : getSignedFileUrl(doc.url), isLocal };
 };
 
 export const removeDocument = async (documentId: string, userId: string) => {
@@ -92,6 +90,8 @@ export const removeDocument = async (documentId: string, userId: string) => {
     } catch (e) {
       console.warn('Could not delete local file:', e);
     }
+  } else {
+    await deleteCloudinaryFile(doc.url).catch((e) => console.warn('Could not delete Cloudinary file:', e));
   }
 
   // Delete related Qdrant vectors

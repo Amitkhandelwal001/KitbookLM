@@ -1,8 +1,22 @@
 import { useCallback, useState } from 'react';
-import { useDropzone } from 'react-dropzone';
+import { useDropzone, type FileRejection } from 'react-dropzone';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { uploadFileFn } from '../services/upload.api';
-import { UploadCloud, CheckCircle2, XCircle, FileText, FileImage, File } from 'lucide-react';
+import { UploadCloud, CheckCircle2, XCircle, AlertTriangle, FileText, FileImage, File } from 'lucide-react';
+
+// Keep in sync with backend/src/constants/uploads.ts
+const MAX_FILE_SIZE_MB = 10;
+const ACCEPTED_FILES = {
+  'application/pdf': ['.pdf'],
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+  'text/plain': ['.txt'],
+  'text/markdown': ['.md'],
+  'text/csv': ['.csv'],
+  'image/png': ['.png'],
+  'image/jpeg': ['.jpg', '.jpeg'],
+  'image/webp': ['.webp'],
+  'image/gif': ['.gif'],
+};
 
 const getFileIcon = (mimeType: string) => {
   if (mimeType?.startsWith('image/')) return <FileImage className="w-6 h-6 text-blue-400" />;
@@ -18,6 +32,7 @@ const formatSize = (bytes: number) =>
 export const UploadDropzone = () => {
   const queryClient = useQueryClient();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [rejection, setRejection] = useState<string | null>(null);
 
   const mutation = useMutation({
     mutationFn: (file: File) => uploadFileFn(file),
@@ -31,7 +46,15 @@ export const UploadDropzone = () => {
   });
 
   const onDrop = useCallback(
-    (acceptedFiles: File[]) => {
+    (acceptedFiles: File[], rejectedFiles: FileRejection[]) => {
+      const problem = rejectedFiles[0]?.errors[0]?.code;
+      setRejection(
+        !problem ? null
+          : problem === 'file-too-large' ? `File is too big. The limit is ${MAX_FILE_SIZE_MB} MB.`
+          : problem === 'too-many-files' ? 'Please upload one file at a time.'
+          : 'This file type is not supported.'
+      );
+
       if (acceptedFiles.length > 0) {
         const file = acceptedFiles[0];
         setSelectedFile(file);
@@ -43,10 +66,15 @@ export const UploadDropzone = () => {
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
-    maxSize: 50 * 1024 * 1024,
+    accept: ACCEPTED_FILES,
+    maxSize: MAX_FILE_SIZE_MB * 1024 * 1024,
     multiple: false,
     disabled: mutation.isPending,
   });
+
+  const isError = !!rejection || mutation.isError;
+  const isSuccess = !isError && mutation.isSuccess;
+  const hasNoText = isSuccess && !mutation.data.textFound;
 
   return (
     <div className="w-full">
@@ -56,9 +84,11 @@ export const UploadDropzone = () => {
           ${mutation.isPending ? 'cursor-not-allowed opacity-80' : ''}
           ${isDragActive
             ? 'border-indigo-500 bg-indigo-500/5 scale-[1.01]'
-            : mutation.isSuccess
+            : hasNoText
+            ? 'border-amber-500/50 bg-amber-500/5'
+            : isSuccess
             ? 'border-emerald-500/50 bg-emerald-500/5'
-            : mutation.isError
+            : isError
             ? 'border-red-500/50 bg-red-500/5'
             : 'border-white/10 hover:border-indigo-500/50 hover:bg-indigo-500/5 bg-zinc-900/30'
           }`}
@@ -68,10 +98,12 @@ export const UploadDropzone = () => {
         <div className="flex flex-col items-center justify-center gap-4">
           {/* Icon */}
           <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-colors
-            ${mutation.isSuccess ? 'bg-emerald-500/20' : mutation.isError ? 'bg-red-500/20' : 'bg-indigo-500/10'}`}>
-            {mutation.isSuccess
+            ${hasNoText ? 'bg-amber-500/20' : isSuccess ? 'bg-emerald-500/20' : isError ? 'bg-red-500/20' : 'bg-indigo-500/10'}`}>
+            {hasNoText
+              ? <AlertTriangle className="w-7 h-7 text-amber-400" />
+              : isSuccess
               ? <CheckCircle2 className="w-7 h-7 text-emerald-400" />
-              : mutation.isError
+              : isError
               ? <XCircle className="w-7 h-7 text-red-400" />
               : <UploadCloud className={`w-7 h-7 ${isDragActive ? 'text-indigo-400 animate-bounce' : 'text-indigo-400'}`} />
             }
@@ -99,16 +131,23 @@ export const UploadDropzone = () => {
                   <div className="h-full bg-indigo-500 rounded-full animate-pulse w-2/3" />
                 </div>
               </>
-            ) : mutation.isSuccess ? (
+            ) : hasNoText ? (
+              <>
+                <p className="text-base font-semibold text-amber-400">Saved, but no readable text found</p>
+                <p className="text-sm text-zinc-500 mt-1">
+                  You can view this file, but notes and search need text. Scanned pages and images don't have any.
+                </p>
+              </>
+            ) : isSuccess ? (
               <>
                 <p className="text-base font-semibold text-emerald-400">Upload complete!</p>
                 <p className="text-sm text-zinc-500 mt-1">Your file has been added to your knowledge base</p>
               </>
-            ) : mutation.isError ? (
+            ) : isError ? (
               <>
                 <p className="text-base font-semibold text-red-400">Upload failed</p>
                 <p className="text-sm text-zinc-500 mt-1">
-                  {(mutation.error as any)?.response?.data?.message || 'Please try again'}
+                  {rejection || (mutation.error as any)?.response?.data?.message || 'Please try again'}
                 </p>
               </>
             ) : (
@@ -117,7 +156,7 @@ export const UploadDropzone = () => {
                   {isDragActive ? 'Drop your file here' : 'Click or drag a file to upload'}
                 </p>
                 <p className="text-sm text-zinc-500 mt-1">
-                  PDF, DOCX, TXT, Markdown, Images up to 50MB
+                  PDF, DOCX, TXT, Markdown, Images up to {MAX_FILE_SIZE_MB}MB
                 </p>
               </>
             )}

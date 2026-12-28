@@ -1,6 +1,6 @@
 import { api } from '@/lib/api';
 
-const API_URL = 'http://localhost:5001/api/search';
+const API_URL = '/api/search';
 
 export const globalSearchFn = async (query: string) => {
   const response = await api.get(API_URL, {

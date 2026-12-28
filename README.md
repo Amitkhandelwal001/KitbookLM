@@ -33,7 +33,7 @@ Upload your study material, chat with an AI assistant, generate notes and flashc
 | 📝 **Study Notes** | AI-generated summaries and flashcards from your uploaded documents |
 | 🎬 **Video Highlights** | Extract and save key moments from educational videos |
 | 🗺️ **Explore** | Discover curated learning resources |
-| ✏️ **Whiteboard** | Free-form canvas for sketching diagrams and ideas |
+| ✏️ **Whiteboard** | Free-form canvas for sketching diagrams and ideas, built on Excalidraw |
 | 📅 **Activity Calendar** | Track your study sessions by date with color-coded events |
 | 🔐 **Auth System** | Email/password signup and login with Better Auth and bcrypt password hashing |
 
@@ -151,6 +151,21 @@ npm run dev
 ```
 
 Open [http://localhost:5173](http://localhost:5173)
+
+### 4. Go live on Render
+[`render.yaml`](render.yaml) runs the whole app as one service: the backend serves the built frontend, so there is a single URL.
+
+1. Push the repo to GitHub.
+2. On [Render](https://render.com), choose **New > Blueprint** and pick the repo.
+3. Fill in the values it asks for (the same ones as in `backend/.env`).
+
+With your own domain, also set `BETTER_AUTH_URL` to it, for example `https://app.example.com`.
+
+To try the live build on your computer:
+```bash
+npm --prefix frontend run build && npm --prefix backend run build
+cd backend && NODE_ENV=production node dist/server.js
+```
 
 ---
 

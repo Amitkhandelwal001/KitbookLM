@@ -1,6 +1,6 @@
 import { api } from '@/lib/api';
 
-const API_URL = 'http://localhost:5001/api/whiteboard';
+const API_URL = '/api/whiteboard';
 
 export const fetchWhiteboardsFn = async () => {
   const response = await api.get(API_URL);

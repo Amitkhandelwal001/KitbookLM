@@ -43,7 +43,7 @@ export const updateEvent = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user?.id;
   if (!userId) throw new AppError('Unauthorized', 401);
 
-  const { id } = req.params;
+  const id = req.params.id as string;
   const { title, description, date, color } = req.body;
 
   const [event] = await prisma.calendarEvent.updateManyAndReturn({
@@ -64,7 +64,7 @@ export const deleteEvent = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user?.id;
   if (!userId) throw new AppError('Unauthorized', 401);
 
-  const { id } = req.params;
+  const id = req.params.id as string;
 
   const { count } = await prisma.calendarEvent.deleteMany({ where: { id, userId } });
   if (count === 0) throw new AppError('Event not found', 404);

@@ -1,0 +1,30 @@
+# Render setup: one free web service that runs the backend and serves the built frontend.
+# On Render: New > Blueprint > pick this repository, then fill in the values it asks for.
+services:
+  - type: web
+    name: kitbooklm
+    runtime: node
+    plan: free
+    region: ohio # same region as the Neon database; can't be changed later
+    buildCommand: npm --prefix frontend ci --include=dev && npm --prefix frontend run build && npm --prefix backend ci --include=dev && npm --prefix backend run build
+    startCommand: cd backend && node dist/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false # false = Render asks for the value, it is never stored in this file
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: QDRANT_URL
+        sync: false
+      - key: QDRANT_API_KEY
+        sync: false

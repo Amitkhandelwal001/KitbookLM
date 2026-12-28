@@ -8,7 +8,7 @@ import {
 import { api } from '@/lib/api';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 
-const API_URL = 'http://localhost:5001/api/chatbot';
+const API_URL = '/api/chatbot';
 
 interface DBMessage {
   id: string;

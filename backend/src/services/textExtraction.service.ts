@@ -1,60 +1,16 @@
-import axios from 'axios';
+import fs from 'fs/promises';
 const pdfParse = require('pdf-parse');
+const mammoth = require('mammoth');
 
-export const extractTextFromPdf = async (urlOrPath: string): Promise<string> => {
-  try {
-    let dataBuffer: Buffer;
-    if (urlOrPath.startsWith('http')) {
-      const response = await axios.get(urlOrPath, { responseType: 'arraybuffer' });
-      dataBuffer = Buffer.from(response.data);
-    } else {
-      const fs = require('fs');
-      dataBuffer = fs.readFileSync(urlOrPath);
-    }
-    const pdfData = await pdfParse(dataBuffer);
-    return pdfData.text;
-  } catch (error) {
-    console.error('Error extracting text from PDF:', error);
-    throw new Error('Failed to parse PDF document.');
-  }
+export const extractTextFromPdf = async (filePath: string): Promise<string> => {
+  // pdf-parse fails on small files when given Node's Buffer directly, so hand it a plain copy
+  const pdfData = await pdfParse(new Uint8Array(await fs.readFile(filePath)));
+  return pdfData.text;
 };
 
-export const extractTextFromDocx = async (urlOrPath: string): Promise<string> => {
-  try {
-    let dataBuffer: Buffer;
-    if (urlOrPath.startsWith('http')) {
-      const response = await axios.get(urlOrPath, { responseType: 'arraybuffer' });
-      dataBuffer = Buffer.from(response.data);
-    } else {
-      const fs = require('fs');
-      dataBuffer = fs.readFileSync(urlOrPath);
-    }
-    const mammoth = require('mammoth');
-    const result = await mammoth.extractRawText({ buffer: dataBuffer });
-    return result.value;
-  } catch (error) {
-    console.error('Error extracting text from DOCX:', error);
-    throw new Error('Failed to parse DOCX document.');
-  }
+export const extractTextFromDocx = async (filePath: string): Promise<string> => {
+  const result = await mammoth.extractRawText({ path: filePath });
+  return result.value;
 };
 
-export const extractTextFromRaw = async (urlOrPath: string): Promise<string> => {
-  try {
-    if (urlOrPath.startsWith('http')) {
-      const response = await axios.get(urlOrPath, { responseType: 'text' });
-      return response.data as string;
-    } else {
-      const fs = require('fs');
-      return fs.readFileSync(urlOrPath, 'utf8');
-    }
-  } catch (error) {
-    console.error('Error extracting text from raw file:', error);
-    throw new Error('Failed to parse raw text document.');
-  }
-};
-
-// Placeholder for OCR (e.g., Tesseract) in the future
-export const extractTextFromImage = async (url: string): Promise<string> => {
-  console.log(`Placeholder OCR extraction for Image: ${url}`);
-  return 'Placeholder text for image processing.';
-};
+export const extractTextFromRaw = async (filePath: string): Promise<string> => fs.readFile(filePath, 'utf8');

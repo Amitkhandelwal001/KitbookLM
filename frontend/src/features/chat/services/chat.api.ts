@@ -1,6 +1,6 @@
 import { api } from '@/lib/api';
 
-const API_URL = 'http://localhost:5001/api/chat';
+const API_URL = '/api/chat';
 
 export const sendChatMessage = async (
   content: string,

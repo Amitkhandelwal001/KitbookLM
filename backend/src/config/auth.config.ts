@@ -7,11 +7,18 @@ if (!process.env.BETTER_AUTH_SECRET) {
   throw new Error('BETTER_AUTH_SECRET is not set. Generate one with: openssl rand -base64 32');
 }
 
-export const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
+const isProduction = process.env.NODE_ENV === 'production';
+
+// Render sets RENDER_EXTERNAL_URL by itself; set BETTER_AUTH_URL when using your own domain
+const BACKEND_URL =
+  process.env.BETTER_AUTH_URL || process.env.RENDER_EXTERNAL_URL || `http://localhost:${process.env.PORT || 5000}`;
+
+// When live, the backend serves the frontend too, so both share one URL
+export const FRONTEND_URL = process.env.FRONTEND_URL || (isProduction ? BACKEND_URL : 'http://localhost:5173');
 export const CLIENT_IP_HEADER = 'x-client-ip'; // set in app.ts
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL || `http://localhost:${process.env.PORT || 5000}`,
+  baseURL: BACKEND_URL,
   secret: process.env.BETTER_AUTH_SECRET,
   trustedOrigins: [FRONTEND_URL],
   database: prismaAdapter(prisma, { provider: 'postgresql' }),

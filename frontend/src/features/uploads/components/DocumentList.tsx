@@ -5,7 +5,7 @@ import { Document } from '../types';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
 import { FileText, FileImage, File, Trash2, Eye, Loader2, Clock, HardDrive } from 'lucide-react';
 
-const API_URL = 'http://localhost:5001/api';
+const API_URL = '/api';
 
 const getFileIcon = (type: string, title: string) => {
   if (type === 'IMAGE') return <FileImage className="w-6 h-6 text-blue-400" />;
@@ -56,12 +56,8 @@ export const DocumentList = () => {
   });
 
   const handleView = (doc: Document) => {
-    if (doc.url && (doc.url.startsWith('http://') || doc.url.startsWith('https://'))) {
-      window.open(doc.url, '_blank');
-    } else {
-      // Local files are served by the backend, which checks the session cookie
-      window.open(`${API_URL}/upload/view/${doc.id}`, '_blank');
-    }
+    // The backend checks the session, then redirects to a short-lived link for the file
+    window.open(`${API_URL}/upload/view/${doc.id}`, '_blank');
   };
 
   if (isLoading) {

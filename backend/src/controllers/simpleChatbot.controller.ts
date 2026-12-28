@@ -108,7 +108,7 @@ export const getChatMessages = asyncHandler(async (req: Request, res: Response) 
   const userId = req.user?.id;
   if (!userId) throw new AppError('Unauthorized', 401);
 
-  const { chatId } = req.params;
+  const chatId = req.params.chatId as string;
   const [chat, messages] = await Promise.all([
     prisma.chat.findFirst({ where: { id: chatId, userId } }),
     prisma.message.findMany({ where: { chatId, chat: { userId } }, orderBy: { createdAt: 'asc' } }),
@@ -124,7 +124,7 @@ export const deleteChat = asyncHandler(async (req: Request, res: Response) => {
   const userId = req.user?.id;
   if (!userId) throw new AppError('Unauthorized', 401);
 
-  const { chatId } = req.params;
+  const chatId = req.params.chatId as string;
   // Cascade deletes messages due to schema onDelete: Cascade
   const { count } = await prisma.chat.deleteMany({ where: { id: chatId, userId } });
   if (count === 0) throw new AppError('Chat not found', 404);

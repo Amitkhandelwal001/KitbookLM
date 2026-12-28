@@ -1,6 +1,6 @@
 import { api } from '@/lib/api';
 
-const API_URL = 'http://localhost:5001/api/calendar';
+const API_URL = '/api/calendar';
 
 export interface CalendarEvent {
   id: string;

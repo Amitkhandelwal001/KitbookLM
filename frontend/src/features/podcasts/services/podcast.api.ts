@@ -1,6 +1,6 @@
 import { api } from '@/lib/api';
 
-const API_URL = 'http://localhost:5001/api/podcast';
+const API_URL = '/api/podcast';
 
 export const fetchPodcastsFn = async () => {
   const response = await api.get(API_URL);

@@ -25,7 +25,8 @@ export const getWhiteboard = async (id: string, userId: string) => {
 
 export const getUserWhiteboards = async (userId: string) => {
   return await prisma.whiteboard.findMany({
-    where: { userId },
+    // Boards drawn with tldraw, which the app used before, can't be opened any more
+    where: { userId, data: { path: ['type'], equals: 'excalidraw' } },
     orderBy: { updatedAt: 'desc' },
     select: {
       id: true,

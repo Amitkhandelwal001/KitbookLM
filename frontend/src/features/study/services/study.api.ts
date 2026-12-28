@@ -1,6 +1,6 @@
 import { api } from '@/lib/api';
 
-const API_URL = 'http://localhost:5001/api/study';
+const API_URL = '/api/study';
 
 export const generateStudyMaterialsFn = async (documentId: string, sections: string[]) => {
   const response = await api.post(

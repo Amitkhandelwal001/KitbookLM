@@ -10,11 +10,12 @@ export const uploadFileHandler = asyncHandler(async (req: Request, res: Response
 
   // @ts-ignore
   const userId = req.user.id;
-  const document = await processFileUpload(userId, req.file);
+  const { document, textFound } = await processFileUpload(userId, req.file);
 
   res.status(201).json({
     status: 'success',
     data: document,
+    textFound,
   });
 });
 
@@ -32,7 +33,7 @@ export const getDocumentsHandler = asyncHandler(async (req: Request, res: Respon
 export const deleteDocumentHandler = asyncHandler(async (req: Request, res: Response) => {
   // @ts-ignore
   const userId = req.user.id;
-  const { id } = req.params;
+  const id = req.params.id as string;
 
   if (!id) throw new AppError('Document ID is required', 400);
 
@@ -47,7 +48,7 @@ export const deleteDocumentHandler = asyncHandler(async (req: Request, res: Resp
 export const viewDocumentHandler = asyncHandler(async (req: Request, res: Response) => {
   // @ts-ignore
   const userId = req.user.id;
-  const { id } = req.params;
+  const id = req.params.id as string;
   const { url, isLocal } = await getDocumentUrl(id, userId);
 
   if (isLocal) {

@@ -1,9 +1,9 @@
 import { api } from '@/lib/api';
 import { Document } from '../types';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5001/api';
+const API_URL = '/api';
 
-export const uploadFileFn = async (file: File): Promise<{ status: string; data: Document }> => {
+export const uploadFileFn = async (file: File): Promise<{ status: string; data: Document; textFound: boolean }> => {
   const formData = new FormData();
   formData.append('file', file);
 

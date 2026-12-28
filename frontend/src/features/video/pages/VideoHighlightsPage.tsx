@@ -9,12 +9,14 @@ import { Video, Play, Loader2 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { PageHeader } from '@/components/PageHeader';
+import { useReveal } from '@/hooks/useReveal';
 
 export const VideoHighlightsPage = () => {
   const [url, setUrl] = useState('');
   const [videoId, setVideoId] = useState<string | null>(null);
   const [highlights, setHighlights] = useState<Highlight[]>([]);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const moments = useReveal<HTMLDivElement>([highlights]);
 
   const extractVideoId = (url: string) => {
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
@@ -47,7 +49,7 @@ export const VideoHighlightsPage = () => {
   };
 
   return (
-    <div className="max-w-6xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="max-w-6xl mx-auto">
       <PageHeader
         icon={Video}
         title="Video Highlights"
@@ -124,7 +126,7 @@ export const VideoHighlightsPage = () => {
                   <CardDescription>Click a timestamp to jump</CardDescription>
                 </CardHeader>
                 <ScrollArea className="flex-1 min-h-0">
-                  <div className="p-2 md:p-4 space-y-2 md:space-y-4">
+                  <div ref={moments} className="p-2 md:p-4 space-y-2 md:space-y-4">
                     {highlights.map((highlight, index) => (
                       <div key={index} className="space-y-2 group">
                         <div 

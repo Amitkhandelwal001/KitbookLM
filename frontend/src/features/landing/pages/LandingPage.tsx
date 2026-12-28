@@ -4,7 +4,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ArrowRight, Check, ChevronDown, Compass, Share2, Upload, Video } from 'lucide-react';
 import { AuthCard, type AuthMode } from '../components/AuthCard';
-import { DriftingLines } from '../components/DriftingLines';
+import { DriftingLines } from '@/components/DriftingLines';
 import { ReadingScene } from '../components/ReadingScene';
 import notesImage from '@/assets/landing/notes.webp';
 import chatImage from '@/assets/landing/chat.webp';

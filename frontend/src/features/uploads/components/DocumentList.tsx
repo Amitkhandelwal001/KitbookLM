@@ -3,23 +3,17 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchDocumentsFn, deleteDocumentFn } from '../services/upload.api';
 import { Document } from '../types';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
+import { useReveal } from '@/hooks/useReveal';
 import { FileText, FileImage, File, Trash2, Eye, Loader2, Clock, HardDrive } from 'lucide-react';
 
 const API_URL = '/api';
 
 const getFileIcon = (type: string, title: string) => {
-  if (type === 'IMAGE') return <FileImage className="w-6 h-6 text-blue-400" />;
-  if (title?.toLowerCase().endsWith('.pdf')) return <FileText className="w-6 h-6 text-red-400" />;
+  if (type === 'IMAGE') return <FileImage className="w-6 h-6 text-zinc-300" />;
+  if (title?.toLowerCase().endsWith('.pdf')) return <FileText className="w-6 h-6 text-zinc-300" />;
   if (title?.toLowerCase().endsWith('.docx') || title?.toLowerCase().endsWith('.doc'))
-    return <FileText className="w-6 h-6 text-blue-500" />;
-  return <File className="w-6 h-6 text-indigo-400" />;
-};
-
-const getFileBg = (type: string, title: string) => {
-  if (type === 'IMAGE') return 'bg-blue-500/10 border-blue-500/20';
-  if (title?.toLowerCase().endsWith('.pdf')) return 'bg-red-500/10 border-red-500/20';
-  if (title?.toLowerCase().endsWith('.docx')) return 'bg-blue-500/10 border-blue-500/20';
-  return 'bg-indigo-500/10 border-indigo-500/20';
+    return <FileText className="w-6 h-6 text-zinc-300" />;
+  return <File className="w-6 h-6 text-zinc-300" />;
 };
 
 const formatSize = (bytes: number) =>
@@ -39,6 +33,8 @@ export const DocumentList = () => {
     queryKey: ['documents'],
     queryFn: () => fetchDocumentsFn(),
   });
+
+  const cards = useReveal<HTMLDivElement>([isLoading]);
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteDocumentFn(id),
@@ -103,7 +99,7 @@ export const DocumentList = () => {
         </ConfirmDeleteDialog>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
+      <div ref={cards} className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 md:gap-4">
         {documents.map((doc) => (
           <div
             key={doc.id}
@@ -111,7 +107,7 @@ export const DocumentList = () => {
           >
             {/* Top row: icon + filename */}
             <div className="flex items-start gap-3">
-              <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 border ${getFileBg(doc.type, doc.title)}`}>
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 border border-white/10 bg-white/5">
                 {getFileIcon(doc.type, doc.title)}
               </div>
               <div className="flex-1 min-w-0">

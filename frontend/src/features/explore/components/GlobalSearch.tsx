@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { globalSearchFn } from '../services/explore.api';
 import { Search, FileText, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useReveal } from '@/hooks/useReveal';
 
 export const GlobalSearch = () => {
   const [searchInput, setSearchInput] = useState('');
@@ -13,6 +14,8 @@ export const GlobalSearch = () => {
     queryFn: () => globalSearchFn(queryToExecute),
     enabled: queryToExecute.trim().length > 0,
   });
+
+  const resultList = useReveal<HTMLDivElement>([results]);
 
   const handleSearch = () => {
     if (searchInput.trim()) {
@@ -47,7 +50,7 @@ export const GlobalSearch = () => {
         </Button>
       </div>
 
-      <div className="flex-1 md:overflow-y-auto space-y-3 md:space-y-4 md:pr-2">
+      <div ref={resultList} className="flex-1 md:overflow-y-auto space-y-3 md:space-y-4 md:pr-2">
         {!queryToExecute && (
           <div className="text-center px-4 py-12 md:py-20 text-zinc-500">
             Enter a search term to find semantic matches across your entire knowledge base.

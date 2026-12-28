@@ -28,11 +28,11 @@
  
   .dark {
     color-scheme: dark; /* dark native dropdowns and scrollbars */
-    --background: 240 10% 3.9%;
+    --background: 240 5.6% 7.1%; /* #111113, the same blackish grey as the home page */
     --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
+    --card: 240 5.9% 10%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
+    --popover: 240 5.9% 10%;
     --popover-foreground: 0 0% 98%;
     --primary: 0 0% 98%;
     --primary-foreground: 240 5.9% 10%;
@@ -57,6 +57,23 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* The whiteboard's own purple theme, in the app's greys */
+.dark .excalidraw.theme--dark {
+  --color-primary: #d4d4d8;
+  --color-primary-darker: #e4e4e7;
+  --color-primary-darkest: #f4f4f5;
+  --color-primary-hover: #e4e4e7;
+  --color-primary-light: #3f3f46;
+  --color-primary-light-darker: #34343a;
+  --color-brand-hover: #e4e4e7;
+  --color-brand-active: #f4f4f5;
+  --color-surface-primary-container: #3f3f46;
+  --color-on-primary-container: #fafafa;
+  --color-surface-high: #2e2e33;
+  --color-surface-low: #232327;
+  --island-bg-color: #1d1d21;
 }
 
 .perspective-1000 { perspective: 1000px; }

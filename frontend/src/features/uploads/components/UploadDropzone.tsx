@@ -19,9 +19,9 @@ const ACCEPTED_FILES = {
 };
 
 const getFileIcon = (mimeType: string) => {
-  if (mimeType?.startsWith('image/')) return <FileImage className="w-6 h-6 text-blue-400" />;
-  if (mimeType === 'application/pdf') return <FileText className="w-6 h-6 text-red-400" />;
-  return <File className="w-6 h-6 text-indigo-400" />;
+  if (mimeType?.startsWith('image/')) return <FileImage className="w-6 h-6 text-zinc-300" />;
+  if (mimeType === 'application/pdf') return <FileText className="w-6 h-6 text-zinc-300" />;
+  return <File className="w-6 h-6 text-zinc-300" />;
 };
 
 const formatSize = (bytes: number) =>
@@ -83,14 +83,14 @@ export const UploadDropzone = () => {
         className={`relative border-2 border-dashed rounded-2xl p-6 sm:p-10 text-center cursor-pointer transition-all duration-200
           ${mutation.isPending ? 'cursor-not-allowed opacity-80' : ''}
           ${isDragActive
-            ? 'border-indigo-500 bg-indigo-500/5 scale-[1.01]'
+            ? 'border-white/60 bg-white/5 scale-[1.01]'
             : hasNoText
             ? 'border-amber-500/50 bg-amber-500/5'
             : isSuccess
             ? 'border-emerald-500/50 bg-emerald-500/5'
             : isError
             ? 'border-red-500/50 bg-red-500/5'
-            : 'border-white/10 hover:border-indigo-500/50 hover:bg-indigo-500/5 bg-zinc-900/30'
+            : 'border-white/10 hover:border-white/30 hover:bg-white/5 bg-zinc-900/30'
           }`}
       >
         <input {...getInputProps()} />
@@ -98,14 +98,14 @@ export const UploadDropzone = () => {
         <div className="flex flex-col items-center justify-center gap-4">
           {/* Icon */}
           <div className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-colors
-            ${hasNoText ? 'bg-amber-500/20' : isSuccess ? 'bg-emerald-500/20' : isError ? 'bg-red-500/20' : 'bg-indigo-500/10'}`}>
+            ${hasNoText ? 'bg-amber-500/20' : isSuccess ? 'bg-emerald-500/20' : isError ? 'bg-red-500/20' : 'bg-white/5'}`}>
             {hasNoText
               ? <AlertTriangle className="w-7 h-7 text-amber-400" />
               : isSuccess
               ? <CheckCircle2 className="w-7 h-7 text-emerald-400" />
               : isError
               ? <XCircle className="w-7 h-7 text-red-400" />
-              : <UploadCloud className={`w-7 h-7 ${isDragActive ? 'text-indigo-400 animate-bounce' : 'text-indigo-400'}`} />
+              : <UploadCloud className={`w-7 h-7 text-zinc-200 ${isDragActive ? 'animate-bounce' : ''}`} />
             }
           </div>
 
@@ -128,7 +128,7 @@ export const UploadDropzone = () => {
                 <p className="text-sm text-zinc-500 mt-1">Extracting text and building your knowledge base</p>
                 {/* Progress bar */}
                 <div className="mt-3 w-48 h-1.5 bg-zinc-800 rounded-full overflow-hidden mx-auto">
-                  <div className="h-full bg-indigo-500 rounded-full animate-pulse w-2/3" />
+                  <div className="h-full bg-zinc-300 rounded-full animate-pulse w-2/3" />
                 </div>
               </>
             ) : hasNoText ? (

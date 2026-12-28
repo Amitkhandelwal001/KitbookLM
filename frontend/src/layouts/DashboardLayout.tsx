@@ -3,6 +3,8 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
+import { PageTransition } from './PageTransition';
+import { SidebarHighlight } from './SidebarHighlight';
 import { LayoutDashboard, MessageSquare, Compass, Calendar, BookOpen, LogOut, FileText, PenTool, Video, ArrowLeft, Loader2 } from 'lucide-react';
 
 export const DashboardLayout = () => {
@@ -41,15 +43,16 @@ export const DashboardLayout = () => {
           <span className="text-xl font-semibold tracking-tight">KitbookLM</span>
         </div>
         
-        <nav className="flex-1 min-h-0 overflow-y-auto px-4 space-y-2 mt-4">
+        <nav className="relative isolate flex-1 min-h-0 overflow-y-auto px-4 space-y-2 mt-4">
+          <SidebarHighlight path={location.pathname} />
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = location.pathname.startsWith(item.href);
             return (
-              <Link key={item.name} to={item.href}>
+              <Link key={item.name} to={item.href} aria-current={isActive ? 'page' : undefined}>
                 <Button
-                  variant={isActive ? 'secondary' : 'ghost'}
-                  className={`w-full justify-start gap-3 ${isActive ? 'bg-secondary/50 font-medium' : 'text-muted-foreground'}`}
+                  variant="ghost"
+                  className={`w-full justify-start gap-3 ${isActive ? 'hover:bg-transparent' : 'text-muted-foreground'}`}
                 >
                   <Icon className="w-4 h-4" />
                   {item.name}
@@ -112,7 +115,9 @@ export const DashboardLayout = () => {
               </div>
             }
           >
-            <Outlet />
+            <PageTransition key={location.pathname} fadeOnly={isFullHeight}>
+              <Outlet />
+            </PageTransition>
           </Suspense>
         </div>
       </main>

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
 import { ConfirmDeleteDialog } from '@/components/ConfirmDeleteDialog';
+import { useReveal } from '@/hooks/useReveal';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MONTHS = [
@@ -53,6 +54,10 @@ export const CalendarPage = () => {
     queryKey: ['calendarEvents', month, year],
     queryFn: () => fetchEventsFn(month, year),
   });
+
+  const monthGrid = useReveal<HTMLDivElement>([month, year]);
+  const activityList = useReveal<HTMLDivElement>([month, year, events.length > 0]);
+  const modalOverlay = useReveal<HTMLDivElement>([modal.open]);
 
   const createMutation = useMutation({
     mutationFn: (data: any) => createEventFn(data),
@@ -134,7 +139,6 @@ export const CalendarPage = () => {
       {/* Header */}
       <PageHeader
         icon={Calendar}
-        iconClassName="text-indigo-400"
         title="Calendar"
         description="Track your study activities and goals"
       >
@@ -171,7 +175,7 @@ export const CalendarPage = () => {
         </div>
 
         {/* Cells */}
-        <div className="grid grid-cols-7">
+        <div ref={monthGrid} className="grid grid-cols-7">
           {cells.map((day, idx) => {
             const dayEvents = day ? getEventsForDay(day) : [];
             return (
@@ -188,7 +192,7 @@ export const CalendarPage = () => {
                     {/* Day number */}
                     <div className={`w-7 h-7 mx-auto md:mx-0 flex items-center justify-center rounded-full text-sm font-medium mb-1 transition-colors
                       ${isToday(day)
-                        ? 'bg-indigo-500 text-white font-bold'
+                        ? 'bg-primary text-primary-foreground font-bold'
                         : 'text-zinc-400 group-hover:text-white'
                       }`}>
                       {day}
@@ -198,7 +202,7 @@ export const CalendarPage = () => {
                     <button
                       onClick={(e) => { e.stopPropagation(); openCreate(new Date(year, viewDate.getMonth(), day)); }}
                       aria-label="Add activity"
-                      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity w-5 h-5 rounded-full bg-indigo-500/30 hover:bg-indigo-500 hidden md:flex items-center justify-center"
+                      className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity w-5 h-5 rounded-full bg-white/10 hover:bg-white/25 hidden md:flex items-center justify-center"
                     >
                       <Plus className="w-3 h-3 text-white" />
                     </button>
@@ -238,7 +242,7 @@ export const CalendarPage = () => {
           <h3 className="text-sm font-semibold text-zinc-400 uppercase tracking-wider mb-4 flex items-center gap-2">
             <Clock className="w-4 h-4" /> This Month's Activities
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div ref={activityList} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {events.map((event) => (
               <div
                 key={event.id}
@@ -277,11 +281,11 @@ export const CalendarPage = () => {
 
       {/* Modal */}
       {modal.open && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div ref={modalOverlay} className="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="bg-zinc-900 border border-white/10 rounded-2xl p-5 sm:p-6 w-full max-w-md max-h-full overflow-y-auto shadow-2xl">
             <div className="flex items-center justify-between mb-5">
               <h3 className="text-lg font-semibold text-white flex items-center gap-2">
-                {modal.mode === 'create' ? <Plus className="w-5 h-5 text-indigo-400" /> : <Edit3 className="w-5 h-5 text-indigo-400" />}
+                {modal.mode === 'create' ? <Plus className="w-5 h-5 text-zinc-300" /> : <Edit3 className="w-5 h-5 text-zinc-300" />}
                 {modal.mode === 'create' ? 'New Activity' : 'Edit Activity'}
               </h3>
               <button onClick={closeModal} aria-label="Close" className="p-2 -m-2 text-zinc-500 hover:text-white transition-colors">
@@ -303,7 +307,7 @@ export const CalendarPage = () => {
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   placeholder="e.g. Study Python Chapter 5"
-                  className="w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-zinc-600 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  className="w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-zinc-600 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-white/25"
                   autoFocus
                 />
               </div>
@@ -315,7 +319,7 @@ export const CalendarPage = () => {
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Optional notes..."
                   rows={3}
-                  className="w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-zinc-600 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 resize-none"
+                  className="w-full bg-zinc-800/50 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-zinc-600 text-base md:text-sm focus:outline-none focus:ring-2 focus:ring-white/25 resize-none"
                 />
               </div>
 

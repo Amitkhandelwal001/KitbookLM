@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchStudyDataFn } from '../services/study.api';
-import { useAuthStore } from '../../../store/authStore';
 import { GenerateStudyMaterials } from '../components/GenerateStudyMaterials';
 import { NotesViewer } from '../components/NotesViewer';
 import { FlashcardCarousel } from '../components/FlashcardCarousel';
@@ -10,12 +9,11 @@ import { BookOpen, FileText, Layers } from 'lucide-react';
 export const NotesPage = () => {
   const [selectedDocId, setSelectedDocId] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'notes' | 'flashcards'>('notes');
-  const token = useAuthStore((state) => state.token);
 
   const { data: studyData, isLoading } = useQuery({
     queryKey: ['studyData', selectedDocId],
-    queryFn: () => fetchStudyDataFn(selectedDocId, token!),
-    enabled: !!token && !!selectedDocId,
+    queryFn: () => fetchStudyDataFn(selectedDocId),
+    enabled: !!selectedDocId,
   });
 
   return (

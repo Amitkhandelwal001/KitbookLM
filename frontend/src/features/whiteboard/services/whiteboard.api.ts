@@ -1,26 +1,21 @@
-import axios from 'axios';
+import { api } from '@/lib/api';
 
 const API_URL = 'http://localhost:5001/api/whiteboard';
 
-export const fetchWhiteboardsFn = async (token: string) => {
-  const response = await axios.get(API_URL, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
+export const fetchWhiteboardsFn = async () => {
+  const response = await api.get(API_URL);
   return response.data.data;
 };
 
-export const fetchWhiteboardByIdFn = async (id: string, token: string) => {
-  const response = await axios.get(`${API_URL}/${id}`, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
+export const fetchWhiteboardByIdFn = async (id: string) => {
+  const response = await api.get(`${API_URL}/${id}`);
   return response.data.data;
 };
 
-export const saveWhiteboardFn = async (title: string, data: any, token: string, id?: string) => {
-  const response = await axios.post(
+export const saveWhiteboardFn = async (title: string, data: any, id?: string) => {
+  const response = await api.post(
     API_URL,
-    { title, data, id },
-    { headers: { Authorization: `Bearer ${token}` } }
+    { title, data, id }
   );
   return response.data.data;
 };

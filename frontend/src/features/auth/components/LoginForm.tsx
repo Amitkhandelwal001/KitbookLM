@@ -2,8 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
-import { loginFn } from '../services/auth.api';
-import { useAuthStore } from '../../../store/authStore';
+import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -17,8 +16,6 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export const LoginForm = () => {
-  const setAuth = useAuthStore((state) => state.setAuth);
-
   const {
     register,
     handleSubmit,
@@ -27,12 +24,11 @@ export const LoginForm = () => {
     resolver: zodResolver(loginSchema),
   });
 
+  // On success the session updates and PublicRoute redirects to the dashboard
   const mutation = useMutation({
-    mutationFn: loginFn,
-    onSuccess: (data) => {
-      if (data.data.token) {
-        setAuth(data.data.user, data.data.token);
-      }
+    mutationFn: async (data: LoginFormData) => {
+      const { error } = await authClient.signIn.email(data);
+      if (error) throw new Error(error.message || 'Login failed');
     },
   });
 
@@ -45,8 +41,7 @@ export const LoginForm = () => {
       {mutation.isError && (
         <Alert variant="destructive">
           <AlertDescription>
-            {/* @ts-ignore */}
-            {mutation.error?.response?.data?.message || 'Login failed'}
+            {mutation.error.message}
           </AlertDescription>
         </Alert>
       )}

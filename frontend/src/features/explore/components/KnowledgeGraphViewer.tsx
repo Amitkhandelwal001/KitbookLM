@@ -1,20 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchKnowledgeGraphFn } from '../services/explore.api';
-import { useAuthStore } from '../../../store/authStore';
 import ForceGraph2D, { ForceGraphMethods } from 'react-force-graph-2d';
 import { Loader2 } from 'lucide-react';
 
 export const KnowledgeGraphViewer = () => {
-  const token = useAuthStore((state) => state.token);
   const containerRef = useRef<HTMLDivElement>(null);
   const fgRef = useRef<ForceGraphMethods | undefined>(undefined);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
 
   const { data: graphData, isLoading } = useQuery({
     queryKey: ['knowledgeGraph'],
-    queryFn: () => fetchKnowledgeGraphFn(token!),
-    enabled: !!token,
+    queryFn: () => fetchKnowledgeGraphFn(),
   });
 
   useEffect(() => {

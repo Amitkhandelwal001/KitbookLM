@@ -1,6 +1,5 @@
 import { useState, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { useAuthStore } from '../../../store/authStore';
 import { generateVideoHighlightsFn, Highlight } from '../services/video.api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +13,6 @@ export const VideoHighlightsPage = () => {
   const [videoId, setVideoId] = useState<string | null>(null);
   const [highlights, setHighlights] = useState<Highlight[]>([]);
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const token = useAuthStore((state) => state.token);
 
   const extractVideoId = (url: string) => {
     const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
@@ -23,7 +21,7 @@ export const VideoHighlightsPage = () => {
   };
 
   const mutation = useMutation({
-    mutationFn: (youtubeUrl: string) => generateVideoHighlightsFn(youtubeUrl, token!),
+    mutationFn: (youtubeUrl: string) => generateVideoHighlightsFn(youtubeUrl),
     onSuccess: (data, variables) => {
       setHighlights(data);
       const id = extractVideoId(variables);

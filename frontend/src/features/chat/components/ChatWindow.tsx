@@ -1,5 +1,4 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
-import { useAuthStore } from '../../../store/authStore';
 import { sendChatMessage } from '../services/chat.api';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -25,7 +24,6 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ documentId }) => {
   
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const token = useAuthStore((state) => state.token);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Compute the active branch (path from root to currentLeafId)
@@ -54,7 +52,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ documentId }) => {
   }, [activeBranch, isLoading]);
 
   const handleSend = async () => {
-    if (!input.trim() || !token) return;
+    if (!input.trim()) return;
 
     const userTempId = `temp-${Date.now()}`;
     const userMessage: Message = { 
@@ -73,7 +71,6 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({ documentId }) => {
     try {
       const response = await sendChatMessage(
         userMessage.content, 
-        token, 
         documentId, 
         chatId || undefined, 
         currentLeafId || undefined

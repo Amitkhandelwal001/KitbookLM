@@ -1,19 +1,17 @@
 import { useState, KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { globalSearchFn } from '../services/explore.api';
-import { useAuthStore } from '../../../store/authStore';
 import { Search, FileText, Image as ImageIcon, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export const GlobalSearch = () => {
   const [searchInput, setSearchInput] = useState('');
   const [queryToExecute, setQueryToExecute] = useState('');
-  const token = useAuthStore((state) => state.token);
 
   const { data: results, isLoading } = useQuery({
     queryKey: ['globalSearch', queryToExecute],
-    queryFn: () => globalSearchFn(queryToExecute, token!),
-    enabled: !!token && queryToExecute.trim().length > 0,
+    queryFn: () => globalSearchFn(queryToExecute),
+    enabled: queryToExecute.trim().length > 0,
   });
 
   const handleSearch = () => {

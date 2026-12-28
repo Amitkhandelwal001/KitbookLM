@@ -1,11 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useAuthStore } from '../../../store/authStore';
+import { authClient } from '@/lib/auth-client';
 import {
   Send, Bot, User, Sparkles, RotateCcw, Copy, Check,
   Plus, Trash2, MessageSquare, ChevronLeft, Loader2, Menu, X
 } from 'lucide-react';
-import axios from 'axios';
+import { api } from '@/lib/api';
 
 const API_URL = 'http://localhost:5001/api/chatbot';
 
@@ -97,8 +97,8 @@ const timeAgo = (date: string) => {
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 export const ChatbotPage = () => {
-  const token = useAuthStore((s) => s.token);
-  const user = useAuthStore((s) => s.user);
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
   const queryClient = useQueryClient();
 
   const [activeChatId, setActiveChatId] = useState<string | null>(null);
@@ -114,10 +114,9 @@ export const ChatbotPage = () => {
   const { data: chatsData, isLoading: chatsLoading } = useQuery({
     queryKey: ['chatbot-chats'],
     queryFn: async () => {
-      const { data } = await axios.get(`${API_URL}/chats`, { headers: { Authorization: `Bearer ${token}` } });
+      const { data } = await api.get(`${API_URL}/chats`);
       return data.data as ChatSession[];
     },
-    enabled: !!token,
   });
 
   const chats = chatsData || [];
@@ -127,9 +126,7 @@ export const ChatbotPage = () => {
     setActiveChatId(chatId);
     setMessages([]);
     try {
-      const { data } = await axios.get(`${API_URL}/chats/${chatId}`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const { data } = await api.get(`${API_URL}/chats/${chatId}`);
       setMessages(data.data.messages);
     } catch {
       setMessages([]);
@@ -139,7 +136,7 @@ export const ChatbotPage = () => {
 
   const deleteChatMutation = useMutation({
     mutationFn: async (chatId: string) => {
-      await axios.delete(`${API_URL}/chats/${chatId}`, { headers: { Authorization: `Bearer ${token}` } });
+      await api.delete(`${API_URL}/chats/${chatId}`);
     },
     onSuccess: (_, chatId) => {
       queryClient.invalidateQueries({ queryKey: ['chatbot-chats'] });
@@ -178,10 +175,9 @@ export const ChatbotPage = () => {
     setIsLoading(true);
 
     try {
-      const { data } = await axios.post(
+      const { data } = await api.post(
         `${API_URL}/message`,
-        { message: trimmed, chatId: activeChatId },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { message: trimmed, chatId: activeChatId }
       );
       const { chatId, userMessage, aiMessage } = data.data;
 

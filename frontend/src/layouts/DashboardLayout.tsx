@@ -1,11 +1,19 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
-import { useAuthStore } from '../store/authStore';
+import { useQueryClient } from '@tanstack/react-query';
+import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
 import { LayoutDashboard, MessageSquare, Compass, Calendar, BookOpen, LogOut, FileText, PenTool, Video } from 'lucide-react';
 
 export const DashboardLayout = () => {
-  const { user, logout } = useAuthStore();
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
+  const queryClient = useQueryClient();
   const location = useLocation();
+
+  const logout = async () => {
+    await authClient.signOut();
+    queryClient.clear(); // don't show this user's cached data to the next one
+  };
 
   const navItems = [
     { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },

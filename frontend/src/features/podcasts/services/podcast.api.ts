@@ -1,21 +1,16 @@
-import axios from 'axios';
+import { api } from '@/lib/api';
 
 const API_URL = 'http://localhost:5001/api/podcast';
 
-export const fetchPodcastsFn = async (token: string) => {
-  const response = await axios.get(API_URL, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+export const fetchPodcastsFn = async () => {
+  const response = await api.get(API_URL);
   return response.data.data.podcasts;
 };
 
-export const generatePodcastFn = async (documentId: string, token: string) => {
-  const response = await axios.post(
+export const generatePodcastFn = async (documentId: string) => {
+  const response = await api.post(
     `${API_URL}/generate`,
-    { documentId },
-    {
-      headers: { Authorization: `Bearer ${token}` },
-    }
+    { documentId }
   );
   return response.data.data.podcast;
 };

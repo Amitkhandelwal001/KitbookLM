@@ -1,10 +1,11 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuthStore } from '../store/authStore';
+import { authClient } from '@/lib/auth-client';
 
 export const PublicRoute = () => {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  // isPending is ignored on purpose: hiding the page while the session loads would clear a half-filled form
+  const { data: session } = authClient.useSession();
 
-  if (isAuthenticated) {
+  if (session) {
     return <Navigate to="/dashboard" replace />;
   }
 

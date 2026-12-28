@@ -1,32 +1,26 @@
-import axios from 'axios';
+import { api } from '@/lib/api';
 
 const API_URL = 'http://localhost:5001/api/chat';
 
 export const sendChatMessage = async (
   content: string,
-  token: string,
   documentId?: string,
   chatId?: string,
   parentId?: string
 ) => {
-  const response = await axios.post(
+  const response = await api.post(
     `${API_URL}/message`,
-    { content, documentId, chatId, parentId },
-    { headers: { Authorization: `Bearer ${token}` } }
+    { content, documentId, chatId, parentId }
   );
   return response.data;
 };
 
-export const getUserChatsFn = async (token: string) => {
-  const response = await axios.get(API_URL, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+export const getUserChatsFn = async () => {
+  const response = await api.get(API_URL);
   return response.data.data;
 };
 
-export const getChatHistoryFn = async (chatId: string, token: string) => {
-  const response = await axios.get(`${API_URL}/${chatId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+export const getChatHistoryFn = async (chatId: string) => {
+  const response = await api.get(`${API_URL}/${chatId}`);
   return response.data.data;
 };

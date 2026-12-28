@@ -35,7 +35,7 @@ Upload your study material, chat with an AI assistant, generate notes and flashc
 | 🗺️ **Explore** | Discover curated learning resources |
 | ✏️ **Whiteboard** | Free-form canvas for sketching diagrams and ideas |
 | 📅 **Activity Calendar** | Track your study sessions by date with color-coded events |
-| 🔐 **Auth System** | Secure JWT-based registration and login with bcrypt password hashing |
+| 🔐 **Auth System** | Email/password signup and login with Better Auth and bcrypt password hashing |
 
 ---
 
@@ -78,7 +78,7 @@ kitbooklm/
 │       ├── routes/                # Express routers
 │       ├── middleware/            # Auth, error handling
 │       ├── repositories/          # Database queries
-│       └── utils/                 # JWT, Prisma client, helpers
+│       └── utils/                 # Prisma client, helpers
 │
 └── frontend/
     └── src/
@@ -92,7 +92,7 @@ kitbooklm/
         │   ├── explore/           # Resource discovery
         │   └── auth/              # Login & signup
         ├── layouts/               # Dashboard shell
-        ├── store/                 # Auth state (Zustand)
+        ├── lib/                   # API and auth clients
         └── routes/                # Protected/public guards
 ```
 
@@ -101,7 +101,7 @@ kitbooklm/
 ## ⚡ Getting Started
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 20.19+ or 22.12+
 - PostgreSQL database (or [Neon](https://neon.tech) free tier)
 - OpenAI API key
 
@@ -120,7 +120,7 @@ npm install
 Create a `.env` file in `backend/`:
 ```env
 DATABASE_URL="your_postgres_connection_string"
-JWT_SECRET="your_strong_random_secret"
+BETTER_AUTH_SECRET="your_strong_random_secret" # openssl rand -base64 32
 OPENAI_API_KEY="your_openai_key"
 CLOUDINARY_CLOUD_NAME="your_cloudinary_name"
 CLOUDINARY_API_KEY="your_cloudinary_api_key"
@@ -168,7 +168,7 @@ User → Whiteboards
 ## 🔒 Security
 
 - Passwords hashed with **bcrypt** (10 salt rounds)
-- Routes protected with **JWT Bearer tokens**
+- Routes protected with **Better Auth** sessions in an HttpOnly cookie
 - Input validated with **Zod** schemas
 - Security headers via **Helmet.js**
 - Files sanitized and size-limited on upload

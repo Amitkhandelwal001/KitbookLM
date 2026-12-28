@@ -3,7 +3,6 @@ import { Tldraw, Editor, getSnapshot, loadSnapshot, createTLStore } from 'tldraw
 import 'tldraw/tldraw.css';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchWhiteboardsFn, fetchWhiteboardByIdFn, saveWhiteboardFn } from '../services/whiteboard.api';
-import { useAuthStore } from '../../../store/authStore';
 import { Button } from '@/components/ui/button';
 import { Save, Plus, Loader2, LayoutDashboard } from 'lucide-react';
 
@@ -11,24 +10,22 @@ export const WhiteboardPage = () => {
   const [editor, setEditor] = useState<Editor | null>(null);
   const [activeBoardId, setActiveBoardId] = useState<string | null>(null);
   const [boardTitle, setBoardTitle] = useState('Untitled Whiteboard');
-  const token = useAuthStore((state) => state.token);
   const queryClient = useQueryClient();
 
   const { data: whiteboards } = useQuery({
     queryKey: ['whiteboards'],
-    queryFn: () => fetchWhiteboardsFn(token!),
-    enabled: !!token,
+    queryFn: () => fetchWhiteboardsFn(),
   });
 
   const { data: activeBoard, isLoading: isBoardLoading } = useQuery({
     queryKey: ['whiteboard', activeBoardId],
-    queryFn: () => fetchWhiteboardByIdFn(activeBoardId!, token!),
-    enabled: !!token && !!activeBoardId,
+    queryFn: () => fetchWhiteboardByIdFn(activeBoardId!),
+    enabled: !!activeBoardId,
   });
 
   const saveMutation = useMutation({
     mutationFn: (data: { title: string, content: any, id?: string }) => 
-      saveWhiteboardFn(data.title, data.content, token!, data.id),
+      saveWhiteboardFn(data.title, data.content, data.id),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['whiteboards'] });
       if (!activeBoardId) setActiveBoardId(data.id);

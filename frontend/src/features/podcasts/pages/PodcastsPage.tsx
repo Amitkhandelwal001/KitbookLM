@@ -1,17 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { fetchPodcastsFn } from '../services/podcast.api';
-import { useAuthStore } from '../../../store/authStore';
 import { GeneratePodcast } from '../components/GeneratePodcast';
 import { PodcastPlayer } from '../components/PodcastPlayer';
 import { Headphones } from 'lucide-react';
 
 export const PodcastsPage = () => {
-  const token = useAuthStore((state) => state.token);
 
   const { data: podcasts, isLoading } = useQuery({
     queryKey: ['podcasts'],
-    queryFn: () => fetchPodcastsFn(token!),
-    enabled: !!token,
+    queryFn: () => fetchPodcastsFn(),
   });
 
   return (

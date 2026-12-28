@@ -45,19 +45,8 @@ export const deleteDocumentHandler = asyncHandler(async (req: Request, res: Resp
 });
 
 export const viewDocumentHandler = asyncHandler(async (req: Request, res: Response) => {
-  // Support token via query param for browser window.open() calls
-  const token = req.headers.authorization?.split(' ')[1] || (req.query.token as string);
-  if (!token) throw new AppError('Unauthorized', 401);
-
-  let userId: string;
-  try {
-    const { verifyToken } = require('../utils/jwt.utils');
-    const decoded = verifyToken(token) as any;
-    userId = decoded.id;
-  } catch {
-    throw new AppError('Invalid token', 401);
-  }
-
+  // @ts-ignore
+  const userId = req.user.id;
   const { id } = req.params;
   const { url, isLocal } = await getDocumentUrl(id, userId);
 

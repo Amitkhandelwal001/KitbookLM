@@ -1,7 +1,8 @@
 import express, { Request, Response } from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import authRoutes from './routes/auth.routes';
+import { toNodeHandler } from 'better-auth/node';
+import { auth, CLIENT_IP_HEADER, FRONTEND_URL } from './config/auth.config';
 import uploadRoutes from './routes/upload.routes';
 import chatRoutes from './routes/chat.routes';
 import podcastRoutes from './routes/podcast.routes';
@@ -17,11 +18,22 @@ const app = express();
 
 // Middlewares
 app.use(helmet({ crossOriginResourcePolicy: false })); // allow images to load
-app.use(cors());
+app.use(cors({ origin: FRONTEND_URL, credentials: true })); // credentials: send the session cookie
+
+// Better Auth reads the raw request body, so it must be mounted before express.json()
+app.all(
+  '/api/auth/{*any}',
+  (req, _res, next) => {
+    // Better Auth only sees headers, so pass it the IP Express resolved (replaces anything the client sent)
+    req.headers[CLIENT_IP_HEADER] = req.ip;
+    next();
+  },
+  toNodeHandler(auth)
+);
+
 app.use(express.json());
 
 // Routes
-app.use('/api/auth', authRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/podcast', podcastRoutes);

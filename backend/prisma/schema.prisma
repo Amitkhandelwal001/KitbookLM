@@ -10,9 +10,13 @@ datasource db {
 model User {
   id        String   @id @default(uuid())
   email     String   @unique
-  password    String
+  password    String?  // Unused: passwords now live in Account.password
   name        String
+  emailVerified Boolean @default(false)
+  image       String?
   storageUsed Int      @default(0)
+  sessions    Session[]
+  accounts    Account[]
   documents   Document[]
   podcasts    Podcast[]
   notes       Note[]
@@ -22,6 +26,50 @@ model User {
   calendarEvents CalendarEvent[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(uuid())
+  accountId             String
+  providerId            String    // "credential" for email/password
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  password              String?
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(uuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
 }
 
 model Document {

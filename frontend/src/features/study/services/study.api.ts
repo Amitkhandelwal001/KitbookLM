@@ -1,19 +1,16 @@
-import axios from 'axios';
+import { api } from '@/lib/api';
 
 const API_URL = 'http://localhost:5001/api/study';
 
-export const generateStudyMaterialsFn = async (documentId: string, token: string, sections: string[]) => {
-  const response = await axios.post(
+export const generateStudyMaterialsFn = async (documentId: string, sections: string[]) => {
+  const response = await api.post(
     `${API_URL}/generate`,
-    { documentId, sections },
-    { headers: { Authorization: `Bearer ${token}` } }
+    { documentId, sections }
   );
   return response.data.data;
 };
 
-export const fetchStudyDataFn = async (documentId: string, token: string) => {
-  const response = await axios.get(`${API_URL}/${documentId}`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
+export const fetchStudyDataFn = async (documentId: string) => {
+  const response = await api.get(`${API_URL}/${documentId}`);
   return response.data.data;
 };

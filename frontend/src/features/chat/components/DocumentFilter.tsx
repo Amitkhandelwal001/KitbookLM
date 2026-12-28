@@ -1,7 +1,6 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchDocumentsFn } from '../../uploads/services/upload.api';
-import { useAuthStore } from '../../../store/authStore';
 import { FileText, Image as ImageIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -11,12 +10,10 @@ interface DocumentFilterProps {
 }
 
 export const DocumentFilter: React.FC<DocumentFilterProps> = ({ selectedId, onSelect }) => {
-  const token = useAuthStore((state) => state.token);
 
   const { data: documents } = useQuery({
     queryKey: ['documents'],
-    queryFn: () => fetchDocumentsFn(token!),
-    enabled: !!token,
+    queryFn: () => fetchDocumentsFn(),
   });
 
   return (

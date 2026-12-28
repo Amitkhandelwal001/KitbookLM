@@ -2,23 +2,20 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchDocumentsFn } from '../../uploads/services/upload.api';
 import { generatePodcastFn } from '../services/podcast.api';
-import { useAuthStore } from '../../../store/authStore';
 import { Mic, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export const GeneratePodcast = () => {
   const [selectedDocId, setSelectedDocId] = useState<string>('');
-  const token = useAuthStore((state) => state.token);
   const queryClient = useQueryClient();
 
   const { data: documents } = useQuery({
     queryKey: ['documents'],
-    queryFn: () => fetchDocumentsFn(token!),
-    enabled: !!token,
+    queryFn: () => fetchDocumentsFn(),
   });
 
   const mutation = useMutation({
-    mutationFn: (docId: string) => generatePodcastFn(docId, token!),
+    mutationFn: (docId: string) => generatePodcastFn(docId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['podcasts'] });
       setSelectedDocId('');

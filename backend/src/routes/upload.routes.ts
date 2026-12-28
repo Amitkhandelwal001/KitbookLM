@@ -5,12 +5,9 @@ import { uploadMiddleware } from '../middleware/upload.middleware';
 
 const router = Router();
 
-// View route allows token as query param (for browser window.open)
-router.get('/view/:id', viewDocumentHandler);
-
-// Protect all other upload routes
 router.use(protect);
 
+router.get('/view/:id', viewDocumentHandler);
 router.post('/', uploadMiddleware.single('file'), uploadFileHandler);
 router.get('/', getDocumentsHandler);
 router.delete('/:id', deleteDocumentHandler);

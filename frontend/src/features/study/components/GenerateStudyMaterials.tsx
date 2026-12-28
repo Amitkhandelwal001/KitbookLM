@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchDocumentsFn } from '../../uploads/services/upload.api';
 import { generateStudyMaterialsFn } from '../services/study.api';
-import { useAuthStore } from '../../../store/authStore';
 import { BookOpen, Loader2, CheckSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -23,18 +22,16 @@ const AVAILABLE_SECTIONS = [
 ];
 
 export const GenerateStudyMaterials = ({ onDocumentSelect, selectedDocId }: GenerateStudyMaterialsProps) => {
-  const token = useAuthStore((state) => state.token);
   const queryClient = useQueryClient();
   const [selectedSections, setSelectedSections] = useState<string[]>(AVAILABLE_SECTIONS);
 
   const { data: documents } = useQuery({
     queryKey: ['documents'],
-    queryFn: () => fetchDocumentsFn(token!),
-    enabled: !!token,
+    queryFn: () => fetchDocumentsFn(),
   });
 
   const mutation = useMutation({
-    mutationFn: (docId: string) => generateStudyMaterialsFn(docId, token!, selectedSections),
+    mutationFn: (docId: string) => generateStudyMaterialsFn(docId, selectedSections),
     onSuccess: (_, docId) => {
       queryClient.invalidateQueries({ queryKey: ['studyData', docId] });
     },

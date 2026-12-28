@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { fetchDocumentsFn, deleteDocumentFn } from '../services/upload.api';
-import { useAuthStore } from '../../../store/authStore';
 import { Document } from '../types';
 import {
   FileText, FileImage, File, Trash2, Eye, Loader2,
@@ -82,19 +81,17 @@ const DeleteModal = ({
 );
 
 export const DocumentList = () => {
-  const token = useAuthStore((state) => state.token);
   const queryClient = useQueryClient();
   const [confirmDelete, setConfirmDelete] = useState<Document | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['documents'],
-    queryFn: () => fetchDocumentsFn(token!),
-    enabled: !!token,
+    queryFn: () => fetchDocumentsFn(),
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => deleteDocumentFn(id, token!),
+    mutationFn: (id: string) => deleteDocumentFn(id),
     onMutate: (id) => setDeletingId(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['documents'] });
@@ -109,16 +106,11 @@ export const DocumentList = () => {
   });
 
   const handleView = (doc: Document) => {
-    // Open the view endpoint in new tab — the backend serves/redirects the file
-    const viewUrl = `${API_URL}/upload/view/${doc.id}`;
-    // We need to include the auth token — open via a temporary anchor with auth header won't work,
-    // so we open the Cloudinary URL directly if available, else show the filename
     if (doc.url && (doc.url.startsWith('http://') || doc.url.startsWith('https://'))) {
       window.open(doc.url, '_blank');
     } else {
-      // For local files, open the backend served URL
-      // The backend view endpoint handles auth via query param or redirect
-      window.open(`${API_URL}/upload/view/${doc.id}?token=${token}`, '_blank');
+      // Local files are served by the backend, which checks the session cookie
+      window.open(`${API_URL}/upload/view/${doc.id}`, '_blank');
     }
   };
 

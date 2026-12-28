@@ -1,4 +1,4 @@
-import { useAuthStore } from '../../../store/authStore';
+import { authClient } from '@/lib/auth-client';
 import { useNavigate } from 'react-router-dom';
 import {
   Upload, BookOpen, Video, Compass, PenTool, Calendar, MessageSquare,
@@ -72,7 +72,8 @@ const FEATURES = [
 ];
 
 export const DashboardPage = () => {
-  const user = useAuthStore((state) => state.user);
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
   const navigate = useNavigate();
 
   const firstName = user?.name?.split(' ')[0] || 'there';

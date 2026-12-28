@@ -1,10 +1,14 @@
 import { Navigate, Outlet } from 'react-router-dom';
-import { useAuthStore } from '../store/authStore';
+import { authClient } from '@/lib/auth-client';
 
 export const ProtectedRoute = () => {
-  const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
+  const { data: session, isPending } = authClient.useSession();
 
-  if (!isAuthenticated) {
+  if (isPending) {
+    return null;
+  }
+
+  if (!session) {
     return <Navigate to="/login" replace />;
   }
 

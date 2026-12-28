@@ -1,10 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { useAuthStore } from '../../../store/authStore';
+import { authClient } from '@/lib/auth-client';
 import { Database } from 'lucide-react';
 
 export const StorageUsageWidget = () => {
-  const user = useAuthStore((state) => state.user);
+  const { data: session } = authClient.useSession();
+  const user = session?.user;
   
   // Convert bytes to MB (mocking it if it's 0)
   const usedMB = user?.storageUsed ? (user.storageUsed / (1024 * 1024)).toFixed(1) : '45.2';

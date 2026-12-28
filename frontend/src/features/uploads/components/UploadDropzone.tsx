@@ -2,7 +2,6 @@ import { useCallback, useState } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { uploadFileFn } from '../services/upload.api';
-import { useAuthStore } from '../../../store/authStore';
 import { UploadCloud, CheckCircle2, XCircle, FileText, FileImage, File } from 'lucide-react';
 
 const getFileIcon = (mimeType: string) => {
@@ -17,12 +16,11 @@ const formatSize = (bytes: number) =>
     : `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 
 export const UploadDropzone = () => {
-  const token = useAuthStore((state) => state.token);
   const queryClient = useQueryClient();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const mutation = useMutation({
-    mutationFn: (file: File) => uploadFileFn(file, token!),
+    mutationFn: (file: File) => uploadFileFn(file),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['documents'] });
       setTimeout(() => setSelectedFile(null), 2000);

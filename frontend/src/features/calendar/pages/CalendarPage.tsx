@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useAuthStore } from '../../../store/authStore';
 import {
   fetchEventsFn,
   createEventFn,
@@ -37,7 +36,6 @@ interface EventModal {
 }
 
 export const CalendarPage = () => {
-  const token = useAuthStore((s) => s.token);
   const queryClient = useQueryClient();
 
   const today = new Date();
@@ -50,12 +48,11 @@ export const CalendarPage = () => {
 
   const { data: events = [] } = useQuery({
     queryKey: ['calendarEvents', month, year],
-    queryFn: () => fetchEventsFn(token!, month, year),
-    enabled: !!token,
+    queryFn: () => fetchEventsFn(month, year),
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: any) => createEventFn(token!, data),
+    mutationFn: (data: any) => createEventFn(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['calendarEvents'] });
       closeModal();
@@ -63,7 +60,7 @@ export const CalendarPage = () => {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, data }: { id: string; data: any }) => updateEventFn(token!, id, data),
+    mutationFn: ({ id, data }: { id: string; data: any }) => updateEventFn(id, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['calendarEvents'] });
       closeModal();
@@ -71,7 +68,7 @@ export const CalendarPage = () => {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => deleteEventFn(token!, id),
+    mutationFn: (id: string) => deleteEventFn(id),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['calendarEvents'] }),
   });
 

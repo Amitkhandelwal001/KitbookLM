@@ -2,8 +2,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useMutation } from '@tanstack/react-query';
-import { registerFn } from '../services/auth.api';
-import { useAuthStore } from '../../../store/authStore';
+import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,14 +11,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters'),
   email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z.string().min(8, 'Password must be at least 8 characters').max(72, 'Password must be at most 72 characters'),
 });
 
 type RegisterFormData = z.infer<typeof registerSchema>;
 
 export const SignupForm = () => {
-  const setAuth = useAuthStore((state) => state.setAuth);
-
   const {
     register,
     handleSubmit,
@@ -28,12 +25,11 @@ export const SignupForm = () => {
     resolver: zodResolver(registerSchema),
   });
 
+  // On success the session updates and PublicRoute redirects to the dashboard
   const mutation = useMutation({
-    mutationFn: registerFn,
-    onSuccess: (data) => {
-      if (data.data.token) {
-        setAuth(data.data.user, data.data.token);
-      }
+    mutationFn: async (data: RegisterFormData) => {
+      const { error } = await authClient.signUp.email(data);
+      if (error) throw new Error(error.message || 'Registration failed');
     },
   });
 
@@ -46,8 +42,7 @@ export const SignupForm = () => {
       {mutation.isError && (
         <Alert variant="destructive">
           <AlertDescription>
-            {/* @ts-ignore */}
-            {mutation.error?.response?.data?.message || 'Registration failed'}
+            {mutation.error.message}
           </AlertDescription>
         </Alert>
       )}

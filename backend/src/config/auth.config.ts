@@ -8,6 +8,7 @@ if (!process.env.BETTER_AUTH_SECRET) {
 }
 
 const isProduction = process.env.NODE_ENV === 'production';
+const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
 
 // Render sets RENDER_EXTERNAL_URL by itself; set BETTER_AUTH_URL when using your own domain
 const BACKEND_URL =
@@ -32,6 +33,16 @@ export const auth = betterAuth({
       verify: ({ hash, password }) => bcrypt.compare(password, hash),
     },
   },
+  socialProviders:
+    GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
+      ? {
+          google: {
+            clientId: GOOGLE_CLIENT_ID,
+            clientSecret: GOOGLE_CLIENT_SECRET,
+            prompt: 'select_account', // let people with several Google accounts choose
+          },
+        }
+      : {},
   user: {
     additionalFields: {
       storageUsed: { type: 'number', required: false, defaultValue: 0, input: false },

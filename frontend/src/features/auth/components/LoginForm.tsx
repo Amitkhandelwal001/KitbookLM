@@ -1,6 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { authClient } from '@/lib/auth-client';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,8 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export const LoginForm = () => {
+  const [searchParams] = useSearchParams();
+
   const {
     register,
     handleSubmit,
@@ -29,6 +32,13 @@ export const LoginForm = () => {
     mutationFn: async (data: LoginFormData) => {
       const { error } = await authClient.signIn.email(data);
       if (error) throw new Error(error.message || 'Login failed');
+
+      // They tried Google first, but this email already had a password account. The password proves
+      // the account is theirs, so connect Google to it now.
+      if (searchParams.get('error') === 'account_not_linked') {
+        const dashboard = `${window.location.origin}/dashboard`;
+        await authClient.linkSocial({ provider: 'google', callbackURL: dashboard, errorCallbackURL: dashboard });
+      }
     },
   });
 

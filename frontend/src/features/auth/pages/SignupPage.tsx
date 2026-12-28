@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { SignupForm } from '../components/SignupForm';
+import { GoogleLogin } from '../components/GoogleLogin';
 
 export const SignupPage = () => {
   return (
@@ -10,6 +11,7 @@ export const SignupPage = () => {
         <CardDescription>Enter your details to get started with KitbookLM</CardDescription>
       </CardHeader>
       <CardContent>
+        <GoogleLogin />
         <SignupForm />
       </CardContent>
       <CardFooter className="flex justify-center text-sm text-muted-foreground">

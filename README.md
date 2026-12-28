@@ -35,7 +35,7 @@ Upload your study material, chat with an AI assistant, generate notes and flashc
 | 🗺️ **Explore** | Discover curated learning resources |
 | ✏️ **Whiteboard** | Free-form canvas for sketching diagrams and ideas, built on Excalidraw |
 | 📅 **Activity Calendar** | Track your study sessions by date with color-coded events |
-| 🔐 **Auth System** | Email/password signup and login with Better Auth and bcrypt password hashing |
+| 🔐 **Auth System** | Google or email/password signup and login with Better Auth and bcrypt password hashing |
 
 ---
 
@@ -107,8 +107,8 @@ kitbooklm/
 
 ### 1. Clone the repo
 ```bash
-git clone https://github.com/Amitkhandelwal001/ChaibookLM.git
-cd ChaibookLM
+git clone https://github.com/Amitkhandelwal001/KitbookLM.git
+cd KitbookLM
 ```
 
 ### 2. Set up the Backend
@@ -121,6 +121,8 @@ Create a `.env` file in `backend/`:
 ```env
 DATABASE_URL="your_postgres_connection_string"
 BETTER_AUTH_SECRET="your_strong_random_secret" # openssl rand -base64 32
+GOOGLE_CLIENT_ID="your_google_client_id" # optional, for "Continue with Google"
+GOOGLE_CLIENT_SECRET="your_google_client_secret"
 OPENAI_API_KEY="your_openai_key"
 CLOUDINARY_CLOUD_NAME="your_cloudinary_name"
 CLOUDINARY_API_KEY="your_cloudinary_api_key"
@@ -158,6 +160,8 @@ Open [http://localhost:5173](http://localhost:5173)
 1. Push the repo to GitHub.
 2. On [Render](https://render.com), choose **New > Blueprint** and pick the repo.
 3. Fill in the values it asks for (the same ones as in `backend/.env`).
+
+For Google login, add `https://<your-app>.onrender.com/api/auth/callback/google` to the redirect URIs of your [Google OAuth client](https://console.developers.google.com/auth/clients). For local use the redirect URI is `http://localhost:5001/api/auth/callback/google`.
 
 With your own domain, also set `BETTER_AUTH_URL` to it, for example `https://app.example.com`.
 

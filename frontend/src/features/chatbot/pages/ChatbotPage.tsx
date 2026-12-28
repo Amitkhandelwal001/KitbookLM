@@ -204,7 +204,8 @@ export const ChatbotPage = () => {
       const errMsg: DBMessage = {
         id: `err-${Date.now()}`,
         role: 'AI',
-        content: '⚠️ Something went wrong. Please try again.',
+        // 429: today's message limit is used up, the server says so
+        content: `⚠️ ${err.response?.status === 429 ? err.response.data.message : 'Something went wrong. Please try again.'}`,
         chatId: activeChatId || '',
         createdAt: new Date().toISOString(),
       };

@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import { useMutation } from '@tanstack/react-query';
+import { isAxiosError } from 'axios';
 import { generateVideoHighlightsFn, Highlight } from '../services/video.api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -87,7 +88,9 @@ export const VideoHighlightsPage = () => {
         {mutation.isError && (
           <Card className="border-destructive bg-destructive/10">
             <CardContent className="p-4 text-red-400">
-              Failed to process video. Please make sure the video has closed captions available.
+              {isAxiosError(mutation.error) && mutation.error.response?.status === 429
+                ? mutation.error.response.data.message
+                : 'Failed to process video. Please make sure the video has closed captions available.'}
             </CardContent>
           </Card>
         )}

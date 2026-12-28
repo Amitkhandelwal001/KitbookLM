@@ -3,6 +3,7 @@ import { asyncHandler } from '../utils/asyncHandler';
 import { AppError } from '../utils/AppError';
 import OpenAI from 'openai';
 import prisma from '../utils/prisma';
+import { MAX_REPLY_TOKENS } from '../constants/aiLimits';
 
 const openai = new OpenAI();
 
@@ -27,7 +28,7 @@ export const chatbotMessage = asyncHandler(async (req: Request, res: Response) =
       prisma.chat.findFirst({ where: { id: chatId, userId } }),
       prisma.message.findMany({
         where: { chatId, chat: { userId } },
-        orderBy: { createdAt: 'asc' },
+        orderBy: { createdAt: 'desc' },
         take: 40, // Last 40 messages for context
         select: { role: true, content: true },
       }),
@@ -39,8 +40,8 @@ export const chatbotMessage = asyncHandler(async (req: Request, res: Response) =
     chat = await prisma.chat.create({ data: { title, userId } });
   }
 
-  // 2. Build OpenAI messages from DB history
-  const historyMessages = existingMessages.map((m) => ({
+  // 2. Build OpenAI messages from DB history, oldest first
+  const historyMessages = existingMessages.reverse().map((m) => ({
     role: (m.role === 'USER' ? 'user' : 'assistant') as 'user' | 'assistant',
     content: m.content,
   }));
@@ -58,10 +59,16 @@ export const chatbotMessage = asyncHandler(async (req: Request, res: Response) =
         { role: 'user', content: message },
       ],
       temperature: 0.7,
+      max_completion_tokens: MAX_REPLY_TOKENS.chat,
     }),
   ]);
 
-  const reply = completion.choices[0].message.content || 'I could not generate a response.';
+  const { message: aiReply, finish_reason } = completion.choices[0];
+  let reply = aiReply.content || 'I could not generate a response.';
+  if (finish_reason === 'length') {
+    const isInsideCode = (reply.match(/^```/gm) || []).length % 2 === 1;
+    reply += `${isInsideCode ? '\n```' : ''}\n\n… Reply cut short. Send "continue" for the rest.`;
+  }
 
   // 4. Save AI reply and update chat timestamp
   const [aiMessage] = await Promise.all([

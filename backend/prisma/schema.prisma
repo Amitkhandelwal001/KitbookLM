@@ -24,6 +24,7 @@ model User {
   chats       Chat[]
   whiteboards Whiteboard[]
   calendarEvents CalendarEvent[]
+  aiUsage     AiUsage[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
@@ -59,6 +60,17 @@ model Account {
   updatedAt             DateTime  @updatedAt
 
   @@index([userId])
+}
+
+// How many times a user used an AI feature on a given day (see src/constants/aiLimits.ts)
+model AiUsage {
+  userId  String
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feature String
+  day     String // YYYY-MM-DD
+  count   Int
+
+  @@id([userId, feature, day])
 }
 
 model Verification {

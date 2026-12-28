@@ -172,6 +172,7 @@ User → Whiteboards
 - Input validated with **Zod** schemas
 - Security headers via **Helmet.js**
 - Files sanitized and size-limited on upload
+- AI usage limited per user per day: 50 chat messages and 10 video highlights (change in `backend/src/constants/aiLimits.ts`)
 
 ---
 

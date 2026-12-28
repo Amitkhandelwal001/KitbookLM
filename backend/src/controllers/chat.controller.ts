@@ -4,6 +4,7 @@ import { AppError } from '../utils/AppError';
 import { generateEmbedding } from '../services/embedding.service';
 import { searchVectors } from '../services/vectorDb.service';
 import prisma from '../utils/prisma';
+import { MAX_REPLY_TOKENS } from '../constants/aiLimits';
 import OpenAI from 'openai';
 import dotenv from 'dotenv';
 dotenv.config();
@@ -66,6 +67,7 @@ export const sendMessage = asyncHandler(async (req: Request, res: Response) => {
       { role: 'user', content },
     ],
     temperature: 0.4,
+    max_completion_tokens: MAX_REPLY_TOKENS.chat,
   });
 
   const aiContent = completion.choices[0].message.content || 'I could not generate a response.';

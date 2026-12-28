@@ -1,6 +1,7 @@
 import { YoutubeTranscript } from 'youtube-transcript';
 import OpenAI from 'openai';
 import { AppError } from '../utils/AppError';
+import { MAX_REPLY_TOKENS } from '../constants/aiLimits';
 
 // Initialize OpenAI client (requires OPENAI_API_KEY in .env)
 const openai = new OpenAI();
@@ -82,6 +83,7 @@ export const extractVideoHighlights = async (youtubeUrl: string) => {
         }
       },
       temperature: 0.2,
+      max_completion_tokens: MAX_REPLY_TOKENS.video,
     });
 
     const content = response.choices[0].message.content;
